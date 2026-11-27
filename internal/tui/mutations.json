@@ -1072,6 +1072,46 @@
       "test": "TestAMovedCardTakesTheCursorIntoItsNewColumn",
       "old": "\t\t\t\tm.focus = column(index)\n",
       "new": "\t\t\t\t_ = index\n"
+    },
+    {
+      "control": "m-closed-goes-through-the-editor",
+      "clause": "`m` → closed is the `x close` $EDITOR flow: choosing the row returns the editor's command and writes nothing until the editor's trimmed text comes back (#13)",
+      "file": "internal/tui/move.go",
+      "test": "TestMovingACardToClosedGoesThroughTheEditor",
+      "old": "\t\treturn m.edit(editClose, id)\n",
+      "new": "\t\treturn nil\n"
+    },
+    {
+      "control": "leaving-closed-asks-the-reopen-question",
+      "clause": "A move out of Closed, with a close reason to lose, asks reopen's y/N before writing (#13)",
+      "file": "internal/tui/move.go",
+      "test": "TestLeavingClosedAsksTheReopenQuestionFirst",
+      "old": "if card.status == model.StatusClosed && card.closeReason != \"\" {",
+      "new": "if false && card.closeReason != \"\" {"
+    },
+    {
+      "control": "leaving-closed-asks-only-with-a-reason",
+      "clause": "A move out of Closed asks nothing when there is no close reason to lose (#13)",
+      "file": "internal/tui/move.go",
+      "test": "TestLeavingClosedWithNoReasonAsksNothing",
+      "old": "if card.status == model.StatusClosed && card.closeReason != \"\" {",
+      "new": "if card.status == model.StatusClosed {"
+    },
+    {
+      "control": "the-boards-reopen-question-names-the-cards-reason",
+      "clause": "The board's reopen question states the length of the card's own close reason, carried on the row from the refresh (#13)",
+      "file": "internal/tui/move.go",
+      "test": "TestLeavingClosedAsksTheReopenQuestionFirst",
+      "old": "m.confirmReopen(card.id, card.closeReason, func()",
+      "new": "m.confirmReopen(card.id, card.closeReason[:0], func()"
+    },
+    {
+      "control": "closed-to-in-progress-starts-after-asking",
+      "clause": "Closed → in progress asks first, then applies the start-and-claim write to the target chosen, not a plain reopen (#13)",
+      "file": "internal/tui/move.go",
+      "test": "TestClosedToInProgressAsksThenStartsAndClaims",
+      "old": "func() { m.moveTo(card.id, target) })",
+      "new": "func() { m.moveTo(card.id, moveOpen) })"
     }
   ]
 }

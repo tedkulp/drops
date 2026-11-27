@@ -13,13 +13,20 @@ using.
 
 ### Added
 
+- **`m` moves a board card to closed, and out of Closed.** Closing runs the
+  same `$EDITOR` flow as `x` → close, and an empty reason or a non-zero exit
+  writes nothing. Moving out of Closed first asks `reopen`'s y/N, naming how
+  many characters of close reason it discards, and asks nothing when there is
+  no reason; anything but `y` leaves the card in Closed. Closed → in progress
+  asks, then claims as any move into In progress does. See the contract's
+  [The board](docs/cli-contract.md#the-board).
 - **`m` moves a board card to open or in progress.** A picker over the statuses
   the card is not in, with Ready and Blocked as one `open` row; a card that
   lands in Blocked says `open — blocked by N`. Moving into In progress goes
   through a new core write, `StartIssue`, which sets `in_progress`, sets
   `started_at` only the first time, and claims for you only if nobody holds the
   claim, in one revision. No move releases a claim, and there is no CLI verb
-  for it. Moving into and out of Closed follows. See the contract's
+  for it. See the contract's
   [The board](docs/cli-contract.md#the-board).
 - **Narrowings and cursor landing on the board.** `/` and `r` narrow every
   column, and under `r` an empty Blocked says `r to show blocked`, with blocked

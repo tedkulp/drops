@@ -971,9 +971,19 @@ if nobody holds the claim**, in the same write; someone else's claim is left as
 it is and the move still succeeds. `started_at` is set only the first time an
 issue enters In progress. **No move releases a claim** (`x` → release does
 that), and every move is last-write-wins, like every `x` write. After a move the
-cursor follows the card into whichever column it landed in. Moving a card into
-Closed, and out of it, is not wired yet: those rows write nothing, and `x`
-closes and reopens.
+cursor follows the card into whichever column it landed in.
+
+**Moving a card to `closed` is `x` → close:** the same `$EDITOR` flow
+(`$VISUAL`, then `$EDITOR`, then `vi`, on an empty temp file), and the trimmed
+text becomes the close reason. An empty or whitespace-only file, or a non-zero
+editor exit (`:cq`), writes nothing. Closing leaves the claim alone. **Moving a
+card out of Closed**, to `open` or `in progress`, first asks `reopen`'s y/N,
+which says how many characters of close reason will be discarded; anything but
+`y` writes nothing, and the card stays in Closed. A card closed with no reason
+has nothing to lose and is moved without asking. Closed → in progress asks
+first, then claims the card for you if nobody holds the claim, as any move into
+In progress does. A cancelled close or a declined reopen leaves the card and
+the cursor where they were.
 
 ## Sync: the second machine
 

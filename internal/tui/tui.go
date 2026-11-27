@@ -125,11 +125,11 @@ type Model struct {
 	choices []followChoice
 	verbs   []actionVerb
 	target  model.ID
-	// targets are the move picker's rows under `m`, and moving the card's
-	// status when `m` was pressed, which is what decides the flow a move
-	// runs (leaving Closed asks first).
+	// targets are the move picker's rows under `m`, and moving the card as
+	// the board drew it when `m` was pressed: its status decides the flow a
+	// move runs, and its close reason whether leaving Closed asks first.
 	targets []moveTarget
-	moving  model.Status
+	moving  row
 
 	// stack is the trail BEHIND the right pane — the ids you followed out
 	// of, deepest last — so its length is the depth and its top is where
@@ -503,7 +503,7 @@ func (m *Model) clearFollow() {
 // follow stack is deliberately NOT part of it: `esc` out of a picker leaves
 // you exactly where you were reading.
 func (m *Model) closeModal() {
-	m.modal, m.choices, m.verbs, m.targets, m.target, m.moving = nil, nil, nil, nil, "", ""
+	m.modal, m.choices, m.verbs, m.targets, m.target, m.moving = nil, nil, nil, nil, "", row{}
 }
 
 // escape is `esc`, the universal go-back key (m3z5y). It pops ONE layer per
@@ -607,9 +607,9 @@ func (m *Model) pick() tea.Cmd {
 		m.closeModal()
 		m.setPriority(target, index)
 	case modalMove:
-		target, from, to := m.target, m.moving, m.targets[index]
+		card, to := m.moving, m.targets[index]
 		m.closeModal()
-		return m.moveCard(target, from, to)
+		return m.moveCard(card, to)
 	}
 	return nil
 }

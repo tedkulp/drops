@@ -45,6 +45,10 @@ type row struct {
 	// labels is the issue's live label names, sorted. It comes from one
 	// core.LiveLabels call per refresh, never one read per card.
 	labels []string
+	// closeReason is what a move out of Closed would discard, so the board
+	// can ask reopen's question, or skip it when there is nothing to lose,
+	// without a read of its own.
+	closeReason string
 }
 
 // scope is what the row set covers: qy3de.4's `a` and `C`.
