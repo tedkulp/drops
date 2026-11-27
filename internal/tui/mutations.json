@@ -382,8 +382,8 @@
       "clause": "A write refused by core — realistically a claim landing between the render and the `enter` — leaves the store as it was and says so on the message line, which is the only place it can be seen under a full-screen program (qy3de.7 §10)",
       "file": "internal/tui/actions.go",
       "test": "TestAFailedWriteLeavesTheStoreUnchangedAndSurfacesOnTheMessageLine",
-      "old": "\terr := do()\n\tif err != nil {\n\t\tm.message = \"error: \" + err.Error()\n\t\treturn\n\t}",
-      "new": "\terr := do()\n\tif err != nil && false {\n\t\tm.message = \"error: \" + err.Error()\n\t\treturn\n\t}"
+      "old": "\terr := do()\n\tif err != nil {\n\t\tm.message = \"error: \" + err.Error()\n\t\treturn false\n\t}",
+      "new": "\terr := do()\n\tif err != nil && false {\n\t\tm.message = \"error: \" + err.Error()\n\t\treturn false\n\t}"
     },
     {
       "control": "a-write-refresh-carries-the-cursor-to-the-rows-new-place",
@@ -1016,6 +1016,62 @@
       "test": "TestWhenTheCursorsColumnEmptiesItGoesToTheNearestNonEmptyColumn",
       "old": "if !found && m.cursor.id != \"\" && len(m.cards[m.focus]) == 0 {",
       "new": "if !found && len(m.cards[m.focus]) == 0 {"
+    },
+    {
+      "control": "move-picker-leaves-out-the-cards-own-status",
+      "clause": "The `m` picker offers every status but the card's own, so every row changes something (#12)",
+      "file": "internal/tui/move.go",
+      "test": "TestTheMovePickerLeavesOutTheCardsOwnStatusAndOffersOneOpenRow",
+      "old": "\t\tif candidate.status == from {\n",
+      "new": "\t\tif false {\n"
+    },
+    {
+      "control": "move-picker-has-one-open-row",
+      "clause": "Ready and Blocked are one `open` row in the `m` picker, never a target each (#12)",
+      "file": "internal/tui/move.go",
+      "test": "TestTheMovePickerLeavesOutTheCardsOwnStatusAndOffersOneOpenRow",
+      "old": "\t{moveOpen, model.StatusOpen, \"open\"},\n",
+      "new": "\t{moveOpen, model.StatusOpen, \"open\"},\n\t{moveOpen, model.StatusOpen, \"blocked\"},\n"
+    },
+    {
+      "control": "m-is-a-board-key",
+      "clause": "`m` moves a card on the board and does nothing in the list (#12)",
+      "file": "internal/tui/move.go",
+      "test": "TestMIsABoardKey",
+      "old": "\tif !m.board {\n\t\treturn\n\t}\n\tcards := m.current()",
+      "new": "\tif false {\n\t\treturn\n\t}\n\tcards := m.current()"
+    },
+    {
+      "control": "m-in-progress-is-start-and-claim",
+      "clause": "`m` → in progress is core's start-and-claim write, never SetIssueStatus: it claims an unclaimed card for the author (#12)",
+      "file": "internal/tui/move.go",
+      "test": "TestMovingACardToInProgressStartsItAndClaimsItWhenUnclaimed",
+      "old": "_, err := m.source.core.StartIssue(m.ctx, id, m.author)",
+      "new": "_, err := m.source.core.SetIssueStatus(m.ctx, id, model.StatusInProgress, \"\")"
+    },
+    {
+      "control": "open-says-blocked-by-n-when-it-lands-in-blocked",
+      "clause": "A card moved to open that lands in Blocked says `open — blocked by N` (#12)",
+      "file": "internal/tui/move.go",
+      "test": "TestMovingACardToOpenSaysBlockedByNOnlyWhenItLandsInBlocked",
+      "old": "if at >= 0 && columnOf(m.all[at]) == colBlocked {",
+      "new": "if false {"
+    },
+    {
+      "control": "open-says-blocked-by-n-only-in-blocked",
+      "clause": "A card moved to open that lands in Ready says nothing on the status line (#12)",
+      "file": "internal/tui/move.go",
+      "test": "TestMovingACardToOpenSaysBlockedByNOnlyWhenItLandsInBlocked",
+      "old": "if at >= 0 && columnOf(m.all[at]) == colBlocked {",
+      "new": "if at >= 0 {"
+    },
+    {
+      "control": "a-moved-card-takes-the-cursor-with-it",
+      "clause": "After a move the cursor follows its id into whichever column the card landed in (#12)",
+      "file": "internal/tui/tui.go",
+      "test": "TestAMovedCardTakesTheCursorIntoItsNewColumn",
+      "old": "\t\t\t\tm.focus = column(index)\n",
+      "new": "\t\t\t\t_ = index\n"
     }
   ]
 }

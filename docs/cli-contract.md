@@ -719,6 +719,7 @@ carries the **full untruncated id**, one glance away.
 | `r` | ready only: hide the rows with an open blocker |
 | `B` | switch the left pane between the list and the board |
 | `tab` `shift+tab` | on the board, the next or previous column, wrapping round all four |
+| `m` | on the board, move the cursor's card: pick `open`, `in progress` or `closed` |
 | `R` | re-read the store |
 | `f` | pick a relation of the right pane's issue and follow it |
 | `Backspace` | back one relation; `Esc` drops the whole trail |
@@ -960,6 +961,19 @@ columns, two at 120, all four at 200. Columns are separated by a dim `│`. The
 focused column is always on screen, scrolled into view from whichever side it
 went off, and while fewer than four fit the border says how many are hidden on
 each side: `◀ 1 · 2 ▶`.
+
+**`m` moves the cursor's card** by changing its status. It opens a picker, like
+`x`'s, over `open`, `in progress` and `closed`, leaving out the card's own
+status. Ready and Blocked are one `open` row: a card moved to open lands in
+whichever its blockers put it, and when that is Blocked the status line says
+`open — blocked by N`. **Moving into In progress also claims the card for you
+if nobody holds the claim**, in the same write; someone else's claim is left as
+it is and the move still succeeds. `started_at` is set only the first time an
+issue enters In progress. **No move releases a claim** (`x` → release does
+that), and every move is last-write-wins, like every `x` write. After a move the
+cursor follows the card into whichever column it landed in. Moving a card into
+Closed, and out of it, is not wired yet: those rows write nothing, and `x`
+closes and reopens.
 
 ## Sync: the second machine
 

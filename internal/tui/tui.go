@@ -125,6 +125,11 @@ type Model struct {
 	choices []followChoice
 	verbs   []actionVerb
 	target  model.ID
+	// targets are the move picker's rows under `m`, and moving the card's
+	// status when `m` was pressed, which is what decides the flow a move
+	// runs (leaving Closed asks first).
+	targets []moveTarget
+	moving  model.Status
 
 	// stack is the trail BEHIND the right pane — the ids you followed out
 	// of, deepest last — so its length is the depth and its top is where
@@ -497,7 +502,9 @@ func (m *Model) clearFollow() {
 // closeModal drops the open picker and everything built alongside it. The
 // follow stack is deliberately NOT part of it: `esc` out of a picker leaves
 // you exactly where you were reading.
-func (m *Model) closeModal() { m.modal, m.choices, m.verbs, m.target = nil, nil, nil, "" }
+func (m *Model) closeModal() {
+	m.modal, m.choices, m.verbs, m.targets, m.target, m.moving = nil, nil, nil, nil, "", ""
+}
 
 // escape is `esc`, the universal go-back key (m3z5y). It pops ONE layer per
 // press, and it NEVER quits: overloading it to exit means a mistyped `/` drops
@@ -599,6 +606,10 @@ func (m *Model) pick() tea.Cmd {
 		target := m.target
 		m.closeModal()
 		m.setPriority(target, index)
+	case modalMove:
+		target, from, to := m.target, m.moving, m.targets[index]
+		m.closeModal()
+		return m.moveCard(target, from, to)
 	}
 	return nil
 }
@@ -909,6 +920,9 @@ func (m *Model) key(pressed tea.KeyPressMsg) tea.Cmd {
 	// --- writing (qy3de.7) ---
 	case "x":
 		m.openActions()
+	case "m":
+		// Moving a card is the board's; the list has no cards.
+		m.openMove()
 
 	// --- getting an id out (bvjgn) ---
 	case "y":
@@ -1259,6 +1273,7 @@ func helpText() string {
 		"                      trail, the filter, the zoom — and never quit",
 		"  B                   the board: Ready · Blocked · In progress · Closed",
 		"  tab shift+tab       next · previous board column",
+		"  m                   move the board's card: open · in progress · closed",
 		"  C a                 include closed · span every project",
 		"  r                   ready only: hide the rows with an open blocker",
 		"  R                   re-read the store (the footer says `stale · R`",

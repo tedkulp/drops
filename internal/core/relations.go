@@ -34,27 +34,9 @@ func (core *Core) SetIssueStatus(ctx context.Context, id model.ID, status model.
 			return err
 		}
 		stamp := core.timestamp()
-		current.Status = status
+		enterStatus(&current, status, reason, stamp)
 		current.UpdatedAt = stamp
 		current.Revision = next
-		switch status {
-		case model.StatusOpen:
-			current.ClosedAt = nil
-			current.CloseReason = nil
-		case model.StatusInProgress:
-			if current.StartedAt == nil {
-				current.StartedAt = &stamp
-			}
-			current.ClosedAt = nil
-			current.CloseReason = nil
-		case model.StatusClosed:
-			current.ClosedAt = &stamp
-			if reason == "" {
-				current.CloseReason = nil
-			} else {
-				current.CloseReason = &reason
-			}
-		}
 		if err := tx.UpdateIssue(ctx, current, observed); err != nil {
 			return err
 		}
@@ -65,6 +47,31 @@ func (core *Core) SetIssueStatus(ctx context.Context, id model.ID, status model.
 		core.emitWarnings(model.RecordIssue, string(id), []textField{{"close_reason", stringValue(changed.CloseReason)}})
 	}
 	return changed, err
+}
+
+// enterStatus is the lifecycle rule every status write shares: the timestamps
+// and close metadata that go with arriving in a status. started_at records the
+// FIRST start and is never moved by a later one.
+func enterStatus(issue *model.Issue, status model.Status, reason string, stamp model.Timestamp) {
+	issue.Status = status
+	switch status {
+	case model.StatusOpen:
+		issue.ClosedAt = nil
+		issue.CloseReason = nil
+	case model.StatusInProgress:
+		if issue.StartedAt == nil {
+			issue.StartedAt = &stamp
+		}
+		issue.ClosedAt = nil
+		issue.CloseReason = nil
+	case model.StatusClosed:
+		issue.ClosedAt = &stamp
+		if reason == "" {
+			issue.CloseReason = nil
+		} else {
+			issue.CloseReason = &reason
+		}
+	}
 }
 
 // SetLabel makes one independently revisioned membership live or tombstoned.
