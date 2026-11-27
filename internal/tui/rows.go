@@ -31,9 +31,11 @@ type row struct {
 	priority   int
 	title      string
 	tombstoned bool
-	// blockedBy is how many OPEN blockers this issue still has. It comes
-	// from one core.OpenBlockers call per refresh, never one read per row.
-	blockedBy int
+	// blockedBy is how many OPEN blockers this issue still has, and unblocks
+	// how many open issues it alone holds back. Both come from one
+	// core.BlockerGraph read per refresh, never one read per row, and the
+	// "only this blocker" rule behind unblocks is core's, not the pane's.
+	blockedBy, unblocks int
 
 	// The rest is what a board card says and a list row does not: the type,
 	// the claim, and the three moments a card's age can count from.

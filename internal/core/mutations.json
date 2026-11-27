@@ -58,6 +58,14 @@
       "new": "if len(open) < 1 {"
     },
     {
+      "control": "blocker-graph-unblocks-count-sole-blockers",
+      "clause": "The \"only this blocker\" rule still holds when unblock counts come from a blocker graph the caller already holds rather than from UnblockImpacts, so one read can answer both blocked-by and unblocks (#9)",
+      "file": "internal/core/graph.go",
+      "test": "TestBlockerGraphCountsUnblocksOnlyForSoleBlockers",
+      "old": "if len(open) != 1 {",
+      "new": "if len(open) == 0 {"
+    },
+    {
       "control": "deferral-boundary-is-strict",
       "clause": "A deferral at exactly now has passed, so the Issue is ready rather than still deferred (dw32p.30)",
       "file": "internal/core/graph.go",

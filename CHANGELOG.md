@@ -11,6 +11,15 @@ using.
 
 ## [Unreleased]
 
+### Added
+
+- **`unblocks N` on board cards.** A card's third line now says how many open
+  issues it alone holds back, after `blocked by N` and only when N > 0 — the
+  same count `ready` shows. Both counts come from one read of the blocker
+  graph, through a new core read (`BlockerGraph`) that answers blocked-by and
+  unblocks together, so a board refresh still reads `OpenBlockers` once.
+  `UnblockImpacts` now counts through it, unchanged for its callers.
+
 ## 0.3.0 — 2026-09-29
 
 ### Added

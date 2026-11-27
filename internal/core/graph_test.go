@@ -185,6 +185,41 @@ func TestUnblockImpactsCountOnlySoleBlockers(t *testing.T) {
 	}
 }
 
+// The clause: the "only this blocker" rule holds when the counts come from a
+// blocker graph the caller already holds, not just from UnblockImpacts. One
+// read answers both questions a board card asks: shared waits on two blockers,
+// so it is in hub's blocked-by side of the graph but not in hub's unblocks.
+func TestBlockerGraphCountsUnblocksOnlyForSoleBlockers(t *testing.T) {
+	rules, _ := openCoreWithIDs(t, "hub", "solo", "shared", "other")
+	blockingGraph(t,
+		rules,
+		[]model.ID{"hub", "solo", "shared", "other"},
+		[][2]model.ID{{"solo", "hub"}, {"shared", "hub"}, {"shared", "other"}},
+	)
+
+	graph, err := rules.BlockerGraph(t.Context())
+	if err != nil {
+		t.Fatalf("blocker graph: %v", err)
+	}
+	for _, want := range []struct {
+		id                  model.ID
+		blockedBy, unblocks int
+	}{
+		{"hub", 0, 1},
+		{"other", 0, 0},
+		{"solo", 1, 0},
+		{"shared", 2, 0},
+		{"nobody", 0, 0},
+	} {
+		if got := graph.BlockedBy(want.id); got != want.blockedBy {
+			t.Errorf("BlockedBy(%s) = %d, want %d", want.id, got, want.blockedBy)
+		}
+		if got := graph.Unblocks(want.id); got != want.unblocks {
+			t.Errorf("Unblocks(%s) = %d, want %d", want.id, got, want.unblocks)
+		}
+	}
+}
+
 // The clause: a deferred Issue is neither ready nor blocked until its deferral
 // passes, and the boundary is strict — a deferral at exactly now has passed.
 func TestDeferredIssuesLeaveBothReadyAndBlocked(t *testing.T) {

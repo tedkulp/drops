@@ -137,25 +137,60 @@ func deferred(issue model.Issue, now time.Time) bool {
 	return err == nil && until.After(now)
 }
 
-// UnblockImpacts reports how many open candidates each named blocker alone
-// prevents from becoming ready.
-func (core *Core) UnblockImpacts(ctx context.Context, ids []model.ID) (map[model.ID]int, error) {
+// BlockerGraph is the open blocker graph as one read of it sees it, asked from
+// both ends: how many unfinished blockers an Issue waits on, and how many
+// Issues it alone holds back. A caller that needs both — a board card says
+// `blocked by N` and `unblocks N` — pays for OpenBlockers once rather than
+// once per question.
+//
+// The zero value is an empty graph: every count is zero.
+type BlockerGraph struct {
+	blockers map[model.ID][]model.ID
+	sole     map[model.ID]int
+}
+
+// BlockerGraph reads the open blocker graph once, store-wide, exactly as
+// OpenBlockers does and at the same cost.
+func (core *Core) BlockerGraph(ctx context.Context) (BlockerGraph, error) {
 	blockers, err := core.OpenBlockers(ctx)
 	if err != nil {
-		return nil, err
+		return BlockerGraph{}, err
 	}
-	wanted := make(map[model.ID]struct{}, len(ids))
-	impact := make(map[model.ID]int, len(ids))
-	for _, id := range ids {
-		wanted[id], impact[id] = struct{}{}, 0
-	}
+	return newBlockerGraph(blockers), nil
+}
+
+// newBlockerGraph is where the "only this blocker" rule lives, once, for every
+// caller: an Issue with a second open blocker would not become ready if one of
+// them finished, so it is nobody's unblock.
+func newBlockerGraph(blockers map[model.ID][]model.ID) BlockerGraph {
+	sole := make(map[model.ID]int)
 	for _, open := range blockers {
 		if len(open) != 1 {
 			continue
 		}
-		if _, ok := wanted[open[0]]; ok {
-			impact[open[0]]++
-		}
+		sole[open[0]]++
+	}
+	return BlockerGraph{blockers: blockers, sole: sole}
+}
+
+// BlockedBy is how many unfinished blockers id still waits on; zero for an
+// Issue the graph does not key, finished or unknown.
+func (graph BlockerGraph) BlockedBy(id model.ID) int { return len(graph.blockers[id]) }
+
+// Unblocks is how many open Issues id alone prevents from becoming ready.
+func (graph BlockerGraph) Unblocks(id model.ID) int { return graph.sole[id] }
+
+// UnblockImpacts reports how many open candidates each named blocker alone
+// prevents from becoming ready. Every named id is keyed, at zero if it frees
+// nothing.
+func (core *Core) UnblockImpacts(ctx context.Context, ids []model.ID) (map[model.ID]int, error) {
+	graph, err := core.BlockerGraph(ctx)
+	if err != nil {
+		return nil, err
+	}
+	impact := make(map[model.ID]int, len(ids))
+	for _, id := range ids {
+		impact[id] = graph.Unblocks(id)
 	}
 	return impact, nil
 }
