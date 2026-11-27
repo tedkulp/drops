@@ -17,7 +17,8 @@ using.
   same `$EDITOR` flow as `x` → close, and an empty reason or a non-zero exit
   writes nothing. Moving out of Closed first asks `reopen`'s y/N, naming how
   many characters of close reason it discards, and asks nothing when there is
-  no reason; anything but `y` leaves the card in Closed. Closed → in progress
+  no reason — read from the issue at the moment of the move, not from the card
+  as last drawn; anything but `y` leaves the card in Closed. Closed → in progress
   asks, then claims as any move into In progress does. See the contract's
   [The board](docs/cli-contract.md#the-board).
 - **`m` moves a board card to open or in progress.** A picker over the statuses

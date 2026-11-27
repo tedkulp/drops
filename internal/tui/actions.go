@@ -183,16 +183,24 @@ func (m *Model) runVerb(verb actionVerb, id model.ID) tea.Cmd {
 // askToReopen puts up the one prompt in the write set, naming the length of
 // the close reason reopening will discard.
 func (m *Model) askToReopen(id model.ID) {
-	reason := ""
-	if m.detailView.Issue.CloseReason != nil {
-		reason = *m.detailView.Issue.CloseReason
-	}
-	m.confirmReopen(id, reason, func() {
-		m.write(func() error {
-			_, err := m.source.core.SetIssueStatus(m.ctx, id, model.StatusOpen, "")
-			return err
-		})
+	m.confirmReopen(id, closeReasonOf(m.detailView.Issue), func() { m.reopen(id) })
+}
+
+// reopen is the write that puts an issue back to open, for `x` → reopen and
+// for a board move to open alike. It reports whether the write landed.
+func (m *Model) reopen(id model.ID) bool {
+	return m.write(func() error {
+		_, err := m.source.core.SetIssueStatus(m.ctx, id, model.StatusOpen, "")
+		return err
 	})
+}
+
+// closeReasonOf is an issue's close reason as text, empty when it has none.
+func closeReasonOf(issue model.Issue) string {
+	if issue.CloseReason == nil {
+		return ""
+	}
+	return *issue.CloseReason
 }
 
 // confirmReopen is reopen's y/N over a close reason of the given text, with

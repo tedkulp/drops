@@ -285,20 +285,17 @@ func (read reader) LiveLabels(ctx context.Context) (map[model.ID][]string, error
 	rows, err := read.ex.QueryContext(ctx,
 		`SELECT issue_id, label FROM labels
 		 WHERE tombstoned = 0 ORDER BY issue_id, label`)
+	memberships, err := collect(rows, err, "list live labels", func(row scanner) (model.Label, error) {
+		var label model.Label
+		err := row.Scan(&label.IssueID, &label.Name)
+		return label, err
+	})
 	if err != nil {
-		return nil, fmt.Errorf("list live labels: %w", err)
+		return nil, err
 	}
-	defer func() { _ = rows.Close() }()
 	labels := make(map[model.ID][]string)
-	for rows.Next() {
-		var issue, name string
-		if err := rows.Scan(&issue, &name); err != nil {
-			return nil, fmt.Errorf("list live labels: %w", err)
-		}
-		labels[model.ID(issue)] = append(labels[model.ID(issue)], name)
-	}
-	if err := rows.Err(); err != nil {
-		return nil, fmt.Errorf("list live labels: %w", err)
+	for _, membership := range memberships {
+		labels[membership.IssueID] = append(labels[membership.IssueID], membership.Name)
 	}
 	return labels, nil
 }

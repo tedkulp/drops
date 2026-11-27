@@ -358,8 +358,8 @@
       "clause": "`reopen`'s prompt reports the ACTUAL length of the close_reason SetIssueStatus is about to null out. It is not an \"are you sure\": it states the size of what is lost, which is the one thing the reader cannot otherwise see (qy3de.7 §7)",
       "file": "internal/tui/actions.go",
       "test": "TestReopenNamesTheLengthOfTheCloseReasonItWillDiscard",
-      "old": "\t\treason = *m.detailView.Issue.CloseReason",
-      "new": "\t\treason = \"\""
+      "old": "m.confirmReopen(id, closeReasonOf(m.detailView.Issue), func()",
+      "new": "m.confirmReopen(id, closeReasonOf(model.Issue{}), func()"
     },
     {
       "control": "only-y-answers-the-reopen-prompt",
@@ -934,16 +934,16 @@
       "clause": "A live card's labels come from the refresh's one live-labels read (#10)",
       "file": "internal/tui/source.go",
       "test": "TestCardsCarryTheirLiveLabels",
-      "old": "s.rowOf(issue, graph.BlockedBy(issue.ID), labels[issue.ID])",
-      "new": "s.rowOf(issue, graph.BlockedBy(issue.ID), nil)"
+      "old": "annotated := s.rowOf(issue, labels[issue.ID])",
+      "new": "annotated := s.rowOf(issue, nil)"
     },
     {
       "control": "closed-cards-carry-the-live-labels",
       "clause": "A closed card's labels come from the same live-labels read as the live cards' (#10)",
       "file": "internal/tui/source.go",
       "test": "TestCardsCarryTheirLiveLabels",
-      "old": "s.rowOf(issue, 0, labels[issue.ID])",
-      "new": "s.rowOf(issue, 0, nil)"
+      "old": "rows = append(rows, s.rowOf(issue, labels[issue.ID]))",
+      "new": "rows = append(rows, s.rowOf(issue, nil))"
     },
     {
       "control": "r-to-show-blocked-only-under-r",
@@ -1030,8 +1030,8 @@
       "clause": "Ready and Blocked are one `open` row in the `m` picker, never a target each (#12)",
       "file": "internal/tui/move.go",
       "test": "TestTheMovePickerLeavesOutTheCardsOwnStatusAndOffersOneOpenRow",
-      "old": "\t{moveOpen, model.StatusOpen, \"open\"},\n",
-      "new": "\t{moveOpen, model.StatusOpen, \"open\"},\n\t{moveOpen, model.StatusOpen, \"blocked\"},\n"
+      "old": "\t{model.StatusOpen, \"open\"},\n",
+      "new": "\t{model.StatusOpen, \"open\"},\n\t{model.StatusOpen, \"blocked\"},\n"
     },
     {
       "control": "m-is-a-board-key",
@@ -1086,32 +1086,144 @@
       "clause": "A move out of Closed, with a close reason to lose, asks reopen's y/N before writing (#13)",
       "file": "internal/tui/move.go",
       "test": "TestLeavingClosedAsksTheReopenQuestionFirst",
-      "old": "if card.status == model.StatusClosed && card.closeReason != \"\" {",
-      "new": "if false && card.closeReason != \"\" {"
+      "old": "current.Status == model.StatusClosed && reason != \"\" {",
+      "new": "false && reason != \"\" {"
     },
     {
       "control": "leaving-closed-asks-only-with-a-reason",
       "clause": "A move out of Closed asks nothing when there is no close reason to lose (#13)",
       "file": "internal/tui/move.go",
       "test": "TestLeavingClosedWithNoReasonAsksNothing",
-      "old": "if card.status == model.StatusClosed && card.closeReason != \"\" {",
-      "new": "if card.status == model.StatusClosed {"
+      "old": "current.Status == model.StatusClosed && reason != \"\" {",
+      "new": "current.Status == model.StatusClosed {"
     },
     {
       "control": "the-boards-reopen-question-names-the-cards-reason",
-      "clause": "The board's reopen question states the length of the card's own close reason, carried on the row from the refresh (#13)",
+      "clause": "The board's reopen question states the length of the issue's own close reason (#13)",
       "file": "internal/tui/move.go",
       "test": "TestLeavingClosedAsksTheReopenQuestionFirst",
-      "old": "m.confirmReopen(card.id, card.closeReason, func()",
-      "new": "m.confirmReopen(card.id, card.closeReason[:0], func()"
+      "old": "m.confirmReopen(id, reason, func()",
+      "new": "m.confirmReopen(id, reason[:0], func()"
     },
     {
       "control": "closed-to-in-progress-starts-after-asking",
       "clause": "Closed → in progress asks first, then applies the start-and-claim write to the target chosen, not a plain reopen (#13)",
       "file": "internal/tui/move.go",
       "test": "TestClosedToInProgressAsksThenStartsAndClaims",
-      "old": "func() { m.moveTo(card.id, target) })",
-      "new": "func() { m.moveTo(card.id, moveOpen) })"
+      "old": "func() { m.moveTo(id, target) })",
+      "new": "func() { m.moveTo(id, model.StatusOpen) })"
+    },
+    {
+      "control": "leaving-closed-reads-the-issue-at-move-time",
+      "clause": "Whether a move out of Closed asks is decided from the issue's close reason as it is when the move is made, not as the last refresh drew it (#13 review)",
+      "file": "internal/tui/move.go",
+      "test": "TestLeavingClosedAsksFromTheIssueAsItIsNowNotFromTheCard",
+      "old": "current, err := m.source.core.Issue(m.ctx, id)",
+      "new": "current, err := m.detailView.Issue, error(nil)"
+    },
+    {
+      "control": "slash-cuts-the-closed-column",
+      "clause": "`/` on the board cuts Closed as well as the live columns (#11)",
+      "file": "internal/tui/board.go",
+      "test": "TestSlashFiltersTheCardsInEveryColumn",
+      "old": "m.narrow(m.closed)...",
+      "new": "m.closed..."
+    },
+    {
+      "control": "slash-cuts-the-live-columns",
+      "clause": "`/` on the board cuts Ready, Blocked and In progress (#11)",
+      "file": "internal/tui/board.go",
+      "test": "TestSlashFiltersTheCardsInEveryColumn",
+      "old": "append(m.narrow(liveRows(m.all)),",
+      "new": "append(liveRows(m.all),"
+    },
+    {
+      "control": "r-on-the-board-hides-blocked-cards",
+      "clause": "`r` on the board is the list's predicate: Blocked's cards and a blocked In progress card go (#11)",
+      "file": "internal/tui/board.go",
+      "test": "TestROnTheBoardHidesBlockedAndBlockedInProgressCards",
+      "old": "append(m.narrow(liveRows(m.all)),",
+      "new": "append(liveRows(m.all),"
+    },
+    {
+      "control": "r-on-the-board-turns-back-off",
+      "clause": "`r` on the board is a toggle: pressing it again brings the blocked cards back (#11)",
+      "file": "internal/tui/tui.go",
+      "test": "TestROnTheBoardHidesBlockedAndBlockedInProgressCards",
+      "old": "\t\tm.readyOnly = !m.readyOnly",
+      "new": "\t\tm.readyOnly = true"
+    },
+    {
+      "control": "the-stale-marker-shows-on-the-board",
+      "clause": "The stale marker appears on the board as in the list (#11)",
+      "file": "internal/tui/tui.go",
+      "test": "TestTheStaleMarkerAppearsOnTheBoardAndRRefreshesIt",
+      "old": "func (m *Model) stale() bool { return m.observed != m.seq }",
+      "new": "func (m *Model) stale() bool { return false }"
+    },
+    {
+      "control": "the-tick-only-notices-on-the-board",
+      "clause": "A tick on the board notices and does not put new cards up (#11)",
+      "file": "internal/tui/tui.go",
+      "test": "TestTheStaleMarkerAppearsOnTheBoardAndRRefreshesIt",
+      "old": "\tcase tickMsg:\n\t\tm.poll()",
+      "new": "\tcase tickMsg:\n\t\tm.fail(m.refresh())"
+    },
+    {
+      "control": "R-refreshes-the-board",
+      "clause": "`R` on the board re-reads the store, so another writer's issue arrives as a card (#11)",
+      "file": "internal/tui/tui.go",
+      "test": "TestTheStaleMarkerAppearsOnTheBoardAndRRefreshesIt",
+      "old": "\t\t// re-reading the store is not a navigation.\n\t\tm.fail(m.refresh())",
+      "new": "\t\t// re-reading the store is not a navigation.\n\t\tm.fail(nil)"
+    },
+    {
+      "control": "the-nearest-column-looks-right-before-left",
+      "clause": "At the same distance the nearest column is the one to the right: the next before the previous (#11)",
+      "file": "internal/tui/board.go",
+      "test": "TestWhenTheCursorsColumnEmptiesItGoesToTheNearestNonEmptyColumn",
+      "old": "\t\tif right := int(from) + distance; right < columnCount && len(cards[right]) > 0 {\n\t\t\treturn column(right)\n\t\t}\n\t\tif left := int(from) - distance; left >= 0 && len(cards[left]) > 0 {\n\t\t\treturn column(left)\n\t\t}",
+      "new": "\t\tif left := int(from) - distance; left >= 0 && len(cards[left]) > 0 {\n\t\t\treturn column(left)\n\t\t}\n\t\tif right := int(from) + distance; right < columnCount && len(cards[right]) > 0 {\n\t\t\treturn column(right)\n\t\t}"
+    },
+    {
+      "control": "a-card-landed-on-opens-at-line-zero",
+      "clause": "When the cursor lands on a different card because its own left, the detail pane opens that issue at line 0 (#11)",
+      "file": "internal/tui/tui.go",
+      "test": "TestWhenTheCursorsCardLeavesItGoesToTheNextCardElseThePrevious",
+      "old": "\tresume := id == m.detailID && geo.detailWidth == m.pageWidth",
+      "new": "\tresume := geo.detailWidth == m.pageWidth"
+    },
+    {
+      "control": "a-declined-board-reopen-writes-nothing",
+      "clause": "Any answer but `y` to a board move out of Closed writes nothing and leaves the card and cursor where they were (#13)",
+      "file": "internal/tui/tui.go",
+      "test": "TestBackingOutOfAMoveWritesNothingAndLeavesTheCursor",
+      "old": "\t\tif key == \"y\" {",
+      "new": "\t\tif true {"
+    },
+    {
+      "control": "an-empty-board-close-writes-nothing",
+      "clause": "An empty editor file cancels a board move to closed: nothing is written and the card and cursor stay (#13)",
+      "file": "internal/tui/editor.go",
+      "test": "TestBackingOutOfAMoveWritesNothingAndLeavesTheCursor",
+      "old": "\tif text == \"\" {\n\t\treturn\n\t}",
+      "new": "\tif false {\n\t\treturn\n\t}"
+    },
+    {
+      "control": "a-failed-editor-board-close-writes-nothing",
+      "clause": "A non-zero editor exit cancels a board move to closed, whatever the file holds (#13)",
+      "file": "internal/tui/editor.go",
+      "test": "TestBackingOutOfAMoveWritesNothingAndLeavesTheCursor",
+      "old": "\tif done.err != nil {",
+      "new": "\tif false {"
+    },
+    {
+      "control": "a-whitespace-board-close-writes-nothing",
+      "clause": "A whitespace-only close reason cancels a board move to closed, as an empty one does (#13)",
+      "file": "internal/tui/editor.go",
+      "test": "TestBackingOutOfAMoveWritesNothingAndLeavesTheCursor",
+      "old": "text := strings.TrimSpace(string(raw))",
+      "new": "text := string(raw)"
     }
   ]
 }

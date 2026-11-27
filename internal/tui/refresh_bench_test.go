@@ -16,11 +16,11 @@ import (
 // is a benchmark and not a catalogued control (#9): a board refresh reads the
 // blocker graph once, not once for `blocked by N` and again for `unblocks N`.
 //
-// The `graph-reads` metric is a refresh's reads, less the three that are not
-// the graph (the write_seq token, the open and in-progress listing, and the
-// closed read), in units of one core.BlockerGraph read. Measured at 500 issues:
-// 1.04 as built, and 2.2 with a second OpenBlockers read put back into
-// source.rows.
+// The `graph-reads` metric is a refresh's reads, less the four that are not
+// the graph (the write_seq token, the live-labels read, the open and
+// in-progress listing, and the closed read), in units of one
+// core.BlockerGraph read: about 1 as built, about 2 with a second
+// OpenBlockers read put back into source.rows.
 //
 //	DROPS_DB=/dev/null/x go test ./internal/tui -run '^$' -bench BoardRefresh
 func BenchmarkBoardRefresh(b *testing.B) {
@@ -85,6 +85,9 @@ func BenchmarkBoardRefresh(b *testing.B) {
 		if _, err := pane.source.seq(ctx); err != nil {
 			return err
 		}
+		if _, err := rules.LiveLabels(ctx); err != nil {
+			return err
+		}
 		filter := core.IssueFilter{Statuses: pane.scope.statuses(), Project: pane.source.scoped(pane.scope)}
 		if _, err := rules.Issues(ctx, filter); err != nil {
 			return err
@@ -100,7 +103,7 @@ func BenchmarkBoardRefresh(b *testing.B) {
 			b.Fatalf("read rows: %v", err)
 		}
 	}
-	// What a refresh's reads cost beyond the three that are not the graph,
+	// What a refresh's reads cost beyond the four that are not the graph,
 	// in units of one graph read: about 1, or about 2 if it read twice.
 	b.ReportMetric(float64(whole-others)/float64(graph), "graph-reads")
 }
