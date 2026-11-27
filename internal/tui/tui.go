@@ -321,13 +321,25 @@ func (m *Model) current() []row {
 // cursor's issue can be in any column, so the column holding it takes the
 // focus first and the cursor rides its id there; the position is only the
 // fallback, exactly as it is in the list.
+//
+// When the card has left the view (tombstoned elsewhere, filtered out, hidden
+// by `r`) the cursor stays in its column and restore holds its position, which
+// is the next card, or the previous one when it was the last. Only when that
+// leaves the column empty does the focus go to the nearest column with a card,
+// and only when a card left: a column the reader tabbed onto while it was
+// already empty held no card, so nothing moved and the focus stays.
 func (m *Model) place() {
 	if m.board {
+		found := false
 		for index, cards := range m.cards {
 			if m.cursor.id != "" && slices.ContainsFunc(cards, func(candidate row) bool { return candidate.id == m.cursor.id }) {
 				m.focus = column(index)
+				found = true
 				break
 			}
+		}
+		if !found && m.cursor.id != "" && len(m.cards[m.focus]) == 0 {
+			m.focus = nearestColumn(m.cards, m.focus)
 		}
 		m.pageBoard()
 	}
@@ -852,6 +864,13 @@ func (m *Model) key(pressed tea.KeyPressMsg) tea.Cmd {
 	case "esc":
 		m.escape()
 	case "C":
+		// Closed is always on the board, so `C` there changes nothing — the
+		// list's own setting included, for when `B` goes back — and says so
+		// on the footer until the next key, like `y`.
+		if m.board {
+			m.notice = "closed always shown on the board"
+			break
+		}
 		m.scope.includeClosed = !m.scope.includeClosed
 		m.fail(m.reload())
 	case "a":
