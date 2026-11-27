@@ -869,6 +869,46 @@
       "test": "TestStartIssueRefusesATombstonedIssue",
       "old": "\t\tif current.Tombstone == model.Tombstoned {\n\t\t\treturn fmt.Errorf(\"%w: Issue %s is tombstoned\", model.ErrConflict, id)\n\t\t}\n\t\tunclaimed :=",
       "new": "\t\tif false {\n\t\t\treturn fmt.Errorf(\"%w: Issue %s is tombstoned\", model.ErrConflict, id)\n\t\t}\n\t\tunclaimed :="
+    },
+    {
+      "control": "start-counts-an-empty-assignee-as-unclaimed",
+      "clause": "StartIssue treats the historical empty-string assignee as unclaimed and claims it for the author (#12)",
+      "file": "internal/core/mutations.go",
+      "test": "TestStartIssueCountsAnEmptyAssigneeAsUnclaimed",
+      "old": "unclaimed := current.Assignee == nil || *current.Assignee == \"\"",
+      "new": "unclaimed := current.Assignee == nil"
+    },
+    {
+      "control": "start-on-a-started-claimed-issue-writes-nothing",
+      "clause": "StartIssue on an Issue already in progress and claimed writes no revision (#12)",
+      "file": "internal/core/mutations.go",
+      "test": "TestStartIssueOnAnIssueAlreadyStartedAndClaimedWritesNothing",
+      "old": "\t\tif current.Status == model.StatusInProgress && !unclaimed {",
+      "new": "\t\tif false {"
+    },
+    {
+      "control": "start-never-releases-a-claim",
+      "clause": "StartIssue never releases a claim (#12)",
+      "file": "internal/core/mutations.go",
+      "test": "TestStartIssueLeavesAnExistingClaimAloneAndStillStarts",
+      "old": "\t\tif unclaimed {\n\t\t\tcurrent.Assignee = &author\n\t\t}",
+      "new": "\t\tif unclaimed {\n\t\t\tcurrent.Assignee = &author\n\t\t} else {\n\t\t\tcurrent.Assignee = nil\n\t\t}"
+    },
+    {
+      "control": "start-clears-close-metadata",
+      "clause": "StartIssue on a closed Issue clears its close metadata, as entering in_progress any other way does (#12)",
+      "file": "internal/core/mutations.go",
+      "test": "TestStartIssueOnAClosedIssueClearsItsCloseMetadata",
+      "old": "enterStatus(&current, model.StatusInProgress, \"\", stamp)",
+      "new": "current.Status = model.StatusInProgress"
+    },
+    {
+      "control": "start-refuses-an-empty-author",
+      "clause": "StartIssue refuses an empty author with ErrInvalid (#12)",
+      "file": "internal/core/mutations.go",
+      "test": "TestStartIssueRefusesAnEmptyAuthor",
+      "old": "\tif author == \"\" {",
+      "new": "\tif false {"
     }
   ]
 }

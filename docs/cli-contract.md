@@ -980,7 +980,10 @@ editor exit (`:cq`), writes nothing. Closing leaves the claim alone. **Moving a
 card out of Closed**, to `open` or `in progress`, first asks `reopen`'s y/N,
 which says how many characters of close reason will be discarded; anything but
 `y` writes nothing, and the card stays in Closed. A card closed with no reason
-has nothing to lose and is moved without asking. Closed → in progress asks
+has nothing to lose and is moved without asking. Whether there is a reason is
+read from the issue when the move is made, not from the card as the last
+refresh drew it, so a reason another writer added since is still asked about.
+Closed → in progress asks
 first, then claims the card for you if nobody holds the claim, as any move into
 In progress does. A cancelled close or a declined reopen leaves the card and
 the cursor where they were.

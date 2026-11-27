@@ -55,7 +55,8 @@ func (s *source) rows(ctx context.Context, sc scope, labels map[model.ID][]strin
 
 	rows := make([]row, 0, len(issues))
 	for _, issue := range issues {
-		annotated := s.rowOf(issue, graph.BlockedBy(issue.ID), labels[issue.ID])
+		annotated := s.rowOf(issue, labels[issue.ID])
+		annotated.blockedBy = graph.BlockedBy(issue.ID)
 		annotated.unblocks = graph.Unblocks(issue.ID)
 		rows = append(rows, annotated)
 	}
@@ -76,17 +77,9 @@ func (s *source) closed(ctx context.Context, sc scope, labels map[model.ID][]str
 	}
 	rows := make([]row, 0, len(issues))
 	for _, issue := range issues {
-		rows = append(rows, s.rowOf(issue, 0, labels[issue.ID]))
+		rows = append(rows, s.rowOf(issue, labels[issue.ID]))
 	}
 	return rows, nil
-}
-
-// labels reads every issue's live labels, store-wide, once per row-set read,
-// for both the list's rows and the closed ones. It is unscoped like the
-// blocker map, and it is the ONLY label read a refresh makes: a card never
-// reads its own labels.
-func (s *source) labels(ctx context.Context) (map[model.ID][]string, error) {
-	return s.core.LiveLabels(ctx)
 }
 
 // scoped is the project a read is limited to: the pane's own, or none at all
@@ -99,28 +92,24 @@ func (s *source) scoped(sc scope) *model.ProjectKey {
 	return &key
 }
 
-// rowOf is one issue as the pane holds it, in either view.
-func (s *source) rowOf(issue model.Issue, blockedBy int, labels []string) row {
+// rowOf is one issue as the pane holds it, in either view, with its live
+// labels. The blocker counts are the caller's to add: only live rows carry
+// them, and a closed issue is terminal, so it keeps zero.
+func (s *source) rowOf(issue model.Issue, labels []string) row {
 	created := issue.CreatedAt
-	closeReason := ""
-	if issue.CloseReason != nil {
-		closeReason = *issue.CloseReason
-	}
 	return row{
-		closeReason: closeReason,
-		id:          issue.ID,
-		project:     s.slugs[issue.ProjectKey],
-		status:      issue.Status,
-		priority:    issue.Priority,
-		title:       issue.Title,
-		tombstoned:  issue.Tombstone == model.Tombstoned,
-		blockedBy:   blockedBy,
-		kind:        issue.Type,
-		assignee:    assigneeOf(issue),
-		created:     &created,
-		started:     issue.StartedAt,
-		closedAt:    issue.ClosedAt,
-		labels:      labels,
+		id:         issue.ID,
+		project:    s.slugs[issue.ProjectKey],
+		status:     issue.Status,
+		priority:   issue.Priority,
+		title:      issue.Title,
+		tombstoned: issue.Tombstone == model.Tombstoned,
+		kind:       issue.Type,
+		assignee:   assigneeOf(issue),
+		created:    &created,
+		started:    issue.StartedAt,
+		closedAt:   issue.ClosedAt,
+		labels:     labels,
 	}
 }
 

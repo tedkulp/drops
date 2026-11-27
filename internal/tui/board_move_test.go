@@ -269,6 +269,67 @@ func TestLeavingClosedWithNoReasonAsksNothing(t *testing.T) {
 	}
 }
 
+// pressM presses `m` again on the card a closed picker was opened over,
+// without moving the cursor, so nothing re-reads the issue between selecting
+// the card and the move: the detail pane still holds the page as it was.
+func pressM(t *testing.T, pane *Model) {
+	t.Helper()
+	press(t, pane, "m")
+	if pane.modal == nil {
+		t.Fatalf("m opened no picker; the notice says %q", pane.notice)
+	}
+}
+
+// The clause: whether leaving Closed asks is decided from the issue as it is
+// when the move is made, not from the card the last refresh drew. Another
+// writer re-closes the card behind the board's back: a reason the card never
+// showed is still asked about, and a reason the card showed but the issue no
+// longer has asks nothing.
+func TestLeavingClosedAsksFromTheIssueAsItIsNowNotFromTheCard(t *testing.T) {
+	t.Run("a reason added since the refresh", func(t *testing.T) {
+		fixture := newFixture(t, "done")
+		fixture.issue("done", 2)
+		fixture.close("done", "")
+
+		pane := onBoard(t, fixture, 200, 50)
+		openMoveOn(t, pane, "done")
+		pressNamed(t, pane, tea.KeyEscape)
+		fixture.close("done", "closed again, with a reason")
+		pressM(t, pane)
+		chooseRow(t, pane, "open")
+		if pane.ask == nil {
+			t.Fatal("asked nothing: the reason another writer added would be lost unasked")
+		}
+		want := "reopen done? this discards its 27-character close reason  [y/N]"
+		if pane.ask.prompt != want {
+			t.Fatalf("prompt = %q, want %q", pane.ask.prompt, want)
+		}
+		if got := fixture.reread("done").Status; got != model.StatusClosed {
+			t.Fatalf("status = %s before the answer, want closed", got)
+		}
+	})
+
+	t.Run("a reason dropped since the refresh", func(t *testing.T) {
+		fixture := newFixture(t, "done")
+		fixture.issue("done", 2)
+		fixture.close("done", "finished")
+
+		pane := onBoard(t, fixture, 200, 50)
+		openMoveOn(t, pane, "done")
+		pressNamed(t, pane, tea.KeyEscape)
+		fixture.setStatus("done", model.StatusOpen)
+		fixture.close("done", "")
+		pressM(t, pane)
+		chooseRow(t, pane, "open")
+		if pane.ask != nil {
+			t.Fatalf("asked %q, but the issue has no close reason left to lose", pane.ask.prompt)
+		}
+		if got := fixture.reread("done").Status; got != model.StatusOpen {
+			t.Fatalf("status = %s, want open with no question asked", got)
+		}
+	})
+}
+
 // Closed → in progress asks reopen's question first, then applies the
 // start-and-claim rule: an unclaimed card comes back in_progress and claimed
 // for the author.
@@ -317,6 +378,8 @@ func TestBackingOutOfAMoveWritesNothingAndLeavesTheCursor(t *testing.T) {
 		column column
 	}{
 		{"an empty reason", "work", "closed", shEditor(":"), model.StatusOpen, colReady},
+		{"a whitespace-only reason", "work", "closed",
+			shEditor(`printf ' \n\t\n  ' > "$1"`), model.StatusOpen, colReady},
 		{"a non-zero exit", "work", "closed",
 			shEditor(`printf %s 'typed then abandoned' > "$1"; exit 1`), model.StatusOpen, colReady},
 		{"a declined reopen", "done", "open", nil, model.StatusClosed, colClosed},

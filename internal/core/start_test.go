@@ -77,6 +77,56 @@ func TestStartIssueLeavesAnExistingClaimAloneAndStillStarts(t *testing.T) {
 	}
 }
 
+// The clause: the historical empty-string assignee is no claim at all, so
+// starting such an Issue claims it for the author.
+func TestStartIssueCountsAnEmptyAssigneeAsUnclaimed(t *testing.T) {
+	rules := closedCore(t, "work")
+	project, err := rules.CreateProject(t.Context(), "drops")
+	if err != nil {
+		t.Fatalf("create project: %v", err)
+	}
+	empty := ""
+	if _, err := rules.CreateIssue(t.Context(), core.CreateIssue{
+		Project: project.Key, Title: "work", Type: model.TypeTask, Priority: 2, Assignee: &empty,
+	}); err != nil {
+		t.Fatalf("create: %v", err)
+	}
+
+	started, err := rules.StartIssue(t.Context(), "work", "tester")
+	if err != nil {
+		t.Fatalf("start: %v", err)
+	}
+	if started.Assignee == nil || *started.Assignee != "tester" {
+		t.Fatalf("assignee = %v, want tester over the historical empty claim", started.Assignee)
+	}
+}
+
+// The clause: an Issue already in progress and already claimed has nothing to
+// change, so starting it writes no revision and leaves updated_at alone.
+func TestStartIssueOnAnIssueAlreadyStartedAndClaimedWritesNothing(t *testing.T) {
+	rules, id := startable(t)
+	first, err := rules.StartIssue(t.Context(), id, "tester")
+	if err != nil {
+		t.Fatalf("first start: %v", err)
+	}
+
+	again, err := rules.StartIssue(t.Context(), id, "someone else")
+	if err != nil {
+		t.Fatalf("second start: %v", err)
+	}
+	stored, err := rules.Issue(t.Context(), id)
+	if err != nil {
+		t.Fatalf("reread: %v", err)
+	}
+	if stored.Revision != first.Revision || stored.UpdatedAt != first.UpdatedAt {
+		t.Fatalf("revision %v at %v -> %v at %v, want no write", first.Revision, first.UpdatedAt,
+			stored.Revision, stored.UpdatedAt)
+	}
+	if again.Revision != first.Revision {
+		t.Fatalf("returned revision %v, want the unchanged %v", again.Revision, first.Revision)
+	}
+}
+
 // The clause: started_at records the FIRST time the Issue entered In
 // progress. Moving it back to open and starting it again keeps that moment.
 func TestStartIssueSetsStartedAtOnlyTheFirstTime(t *testing.T) {

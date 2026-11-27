@@ -262,6 +262,32 @@ func TestWhenTheCursorsColumnEmptiesItGoesToTheNearestNonEmptyColumn(t *testing.
 		}
 	})
 
+	// Ready and In progress are both one column from Blocked and both hold a
+	// card, so the tie goes right, the next column before the previous one.
+	t.Run("right before left at the same distance", func(t *testing.T) {
+		fixture := newFixture(t, "waiting", "doing", "wall")
+		fixture.issue("waiting", 1)
+		fixture.issue("doing", 2)
+		fixture.issue("wall", 3)
+		fixture.blocks("waiting", "wall")
+		fixture.setStatus("doing", model.StatusInProgress)
+
+		pane := onBoard(t, fixture, 200, 50)
+		if pane.focus != colBlocked || pane.cursor.id != "waiting" {
+			t.Fatalf("focus %d, cursor %s: the fixture is not on waiting in Blocked", pane.focus, pane.cursor.id)
+		}
+		if len(pane.cards[colReady]) == 0 || len(pane.cards[colInProgress]) == 0 {
+			t.Fatalf("columns = %v, want Ready and In progress both holding a card", columnIDs(pane))
+		}
+
+		fixture.tombstone("waiting")
+		press(t, pane, "R")
+		if pane.focus != colInProgress || pane.cursor.id != "doing" {
+			t.Fatalf("focus %d, cursor %s: want In progress, doing — right wins a tie",
+				pane.focus, pane.cursor.id)
+		}
+	})
+
 	// A column the reader tabbed onto while it was already empty held no
 	// card, so nothing left it, and a refresh leaves the focus where it is.
 	t.Run("an empty column the reader chose stays", func(t *testing.T) {
