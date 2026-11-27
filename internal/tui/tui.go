@@ -245,11 +245,15 @@ func (m *Model) readRows() ([]row, []row, error) {
 	if err != nil {
 		return nil, nil, err
 	}
-	rows, err := m.source.rows(m.ctx, m.scope)
+	labels, err := m.source.labels(m.ctx)
 	if err != nil {
 		return nil, nil, err
 	}
-	closed, err := m.source.closed(m.ctx, m.scope)
+	rows, err := m.source.rows(m.ctx, m.scope, labels)
+	if err != nil {
+		return nil, nil, err
+	}
+	closed, err := m.source.closed(m.ctx, m.scope, labels)
 	if err != nil {
 		return nil, nil, err
 	}

@@ -913,9 +913,11 @@ and **`Esc` never leaves the board**. `b` still pages the detail pane up.
 
 1. the status mark, `P<n>`, the type and the id, with the **age** flush right;
 2. the title, cut with `…`;
-3. `@assignee`, `blocked by N` and `unblocks N`, joined with ` · `, each only
-   when present. `unblocks N` counts the open issues this one alone holds back,
-   the same count as `ready`'s `unblocks N`.
+3. `@assignee`, `blocked by N`, `unblocks N` and the issue's live labels as
+   `#label #label` (sorted by name), in that order, joined with ` · `, each
+   only when present, and cut with `…` as one line. `unblocks N` counts the
+   open issues this one alone holds back, the same count as `ready`'s
+   `unblocks N`. A removed label is not shown.
 
 The age counts from when the issue was **created** in Ready and Blocked,
 **started** in In progress, and **closed** in Closed: `m` under an hour, `h`

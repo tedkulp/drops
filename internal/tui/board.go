@@ -196,7 +196,8 @@ func since(candidate row, col column) *model.Timestamp {
 //
 //  1. the status mark, priority, type and id, with the age flush right;
 //  2. the title;
-//  3. whichever of `@assignee`, `blocked by N` and `unblocks N` are present.
+//  3. whichever of `@assignee`, `blocked by N`, `unblocks N` and
+//     `#label #label` are present, joined with ` · ` and cut as one line.
 //
 // Geometry lives here rather than in render, like the list's row, and the
 // primitives are render's.
@@ -219,6 +220,9 @@ func card(candidate row, col column, width int, now time.Time) [cardLines]string
 	}
 	if candidate.unblocks > 0 {
 		facts = append(facts, fmt.Sprintf("unblocks %d", candidate.unblocks))
+	}
+	if len(candidate.labels) > 0 {
+		facts = append(facts, "#"+strings.Join(candidate.labels, " #"))
 	}
 	return [cardLines]string{
 		flush(head, when, width),

@@ -52,6 +52,13 @@ func (core *Core) IssueComments(ctx context.Context, id model.ID) ([]model.Comme
 func (core *Core) IssueLabels(ctx context.Context, id model.ID) ([]model.Label, error) {
 	return core.store.IssueLabels(ctx, id)
 }
+
+// LiveLabels maps each Issue to its live label names, sorted, store-wide and
+// unscoped like OpenBlockers. The board reads it once per refresh rather than
+// one IssueLabels per card.
+func (core *Core) LiveLabels(ctx context.Context) (map[model.ID][]string, error) {
+	return core.store.LiveLabels(ctx)
+}
 func (core *Core) DependenciesFrom(ctx context.Context, id model.ID) ([]model.Dependency, error) {
 	return core.store.DependenciesFrom(ctx, id)
 }

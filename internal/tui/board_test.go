@@ -524,26 +524,71 @@ func TestACardIsThreeLinesByteForByte(t *testing.T) {
 		}
 	}
 
-	// Wide enough that nothing is cut, so each case is the whole of line 3:
-	// every part in its place, and each only when present.
+	// Wide enough that only the last case is cut, so each other case is the
+	// whole of line 3: every part in its place, labels last, and each only when
+	// present. The cut case cuts the whole line together, labels included.
 	for _, testcase := range []struct {
 		name                string
 		assignee            string
 		blockedBy, unblocks int
+		labels              []string
 		want                string
 	}{
-		{"all three", "ted", 2, 3, "@ted · blocked by 2 · unblocks 3"},
-		{"unclaimed", "", 2, 0, "blocked by 2"},
-		{"unblocked", "ted", 0, 0, "@ted"},
-		{"frees work", "ted", 0, 1, "@ted · unblocks 1"},
-		{"frees work alone", "", 0, 1, "unblocks 1"},
-		{"neither", "", 0, 0, ""},
+		{"all three", "ted", 2, 3, nil, "@ted · blocked by 2 · unblocks 3"},
+		{"unclaimed", "", 2, 0, nil, "blocked by 2"},
+		{"unblocked", "ted", 0, 0, nil, "@ted"},
+		{"frees work", "ted", 0, 1, nil, "@ted · unblocks 1"},
+		{"frees work alone", "", 0, 1, nil, "unblocks 1"},
+		{"neither", "", 0, 0, nil, ""},
+		{"labels last", "ted", 2, 0, []string{"tui"}, "@ted · blocked by 2 · #tui"},
+		{"labels after unblocks", "ted", 2, 3, []string{"tui"}, "@ted · blocked by 2 · unblocks 3 · #tui"},
+		{"unblocks and labels", "", 0, 1, []string{"board", "tui"}, "unblocks 1 · #board #tui"},
+		{"labels alone", "", 0, 0, []string{"board", "tui"}, "#board #tui"},
+		{"labels cut", "ted", 2, 3, []string{"board", "tui"}, "@ted · blocked by 2 · unblocks 3 · #boa…"},
 	} {
 		candidate := base
 		candidate.assignee, candidate.blockedBy, candidate.unblocks = testcase.assignee, testcase.blockedBy, testcase.unblocks
+		candidate.labels = testcase.labels
 		if line := card(candidate, colReady, 40, now)[2]; line != testcase.want {
 			t.Fatalf("%s: line 3 = %q, want %q", testcase.name, line, testcase.want)
 		}
+	}
+}
+
+// The clause: a card's labels are the issue's live labels from the one
+// store-wide read, in every column, the closed one included. A removed label
+// is gone from the card, and an issue with none says nothing about labels.
+func TestCardsCarryTheirLiveLabels(t *testing.T) {
+	fixture := newFixture(t, "tagged", "bare", "done")
+	fixture.issue("tagged", 1)
+	fixture.issue("bare", 2)
+	fixture.issue("done", 2)
+	fixture.label("tagged", "tui")
+	fixture.label("tagged", "board")
+	fixture.label("tagged", "gone")
+	fixture.unlabel("tagged", "gone")
+	fixture.label("done", "shipped")
+	fixture.close("done", "finished")
+
+	pane := onBoard(t, fixture, 200, 50)
+
+	labels := map[model.ID][]string{}
+	for _, cards := range pane.cards {
+		for _, candidate := range cards {
+			labels[candidate.id] = candidate.labels
+		}
+	}
+	if got, want := labels["tagged"], []string{"board", "tui"}; !slices.Equal(got, want) {
+		t.Fatalf("tagged labels = %q, want %q", got, want)
+	}
+	if got := labels["bare"]; len(got) != 0 {
+		t.Fatalf("bare labels = %q, want none", got)
+	}
+	if got, want := labels["done"], []string{"shipped"}; !slices.Equal(got, want) {
+		t.Fatalf("closed card labels = %q, want %q", got, want)
+	}
+	if frame := plain(pane.frame()); !strings.Contains(frame, "#board #tui") {
+		t.Fatalf("want the labels drawn on the card:\n%s", frame)
 	}
 }
 

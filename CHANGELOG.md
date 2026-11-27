@@ -19,6 +19,10 @@ using.
   graph, through a new core read (`BlockerGraph`) that answers blocked-by and
   unblocks together, so a board refresh still reads `OpenBlockers` once.
   `UnblockImpacts` now counts through it, unchanged for its callers.
+- **Labels on board cards.** A card's third line ends with the issue's live
+  labels, `#label #label`, sorted, after `@assignee`, `blocked by N` and
+  `unblocks N`, and only when it has any. They come from a new store-wide core
+  read (`LiveLabels`) made once per refresh, never one read per card.
 
 ## 0.3.0 — 2026-09-29
 
