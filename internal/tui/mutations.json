@@ -454,8 +454,8 @@
       "clause": "A failed refresh keeps the old rows and therefore keeps their sequence state: the token read before source.rows is committed only after that read succeeds, so clearing the transient error cannot leave stale rows reporting fresh (hc6jb)",
       "file": "internal/tui/tui.go",
       "test": "TestFailedRefreshKeepsTheStaleMarker",
-      "old": "\trows, err := m.source.rows(m.ctx, m.scope)\n\tif err != nil {\n\t\treturn nil, nil, err\n\t}\n\tclosed, err",
-      "new": "\trows, err := m.source.rows(m.ctx, m.scope)\n\tm.seq, m.observed = seq, seq\n\tif err != nil {\n\t\treturn nil, nil, err\n\t}\n\tclosed, err"
+      "old": "\trows, err := m.source.rows(m.ctx, m.scope, labels)\n\tif err != nil {\n\t\treturn nil, nil, err\n\t}\n\tclosed, err",
+      "new": "\trows, err := m.source.rows(m.ctx, m.scope, labels)\n\tm.seq, m.observed = seq, seq\n\tif err != nil {\n\t\treturn nil, nil, err\n\t}\n\tclosed, err"
     },
     {
       "control": "a-refresh-clears-the-stale-marker",
