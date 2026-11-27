@@ -23,12 +23,14 @@ type source struct {
 }
 
 // rows reads one scope's row set, in the CLI's order — the store's, never
-// re-sorted — annotated with each issue's open-blocker count.
+// re-sorted — annotated with each issue's open-blocker count and how many
+// issues it alone holds back.
 //
 // Two reads' worth of work, whatever the scope: the issue listing, and one
-// core.OpenBlockers for the whole store. The blocker map is deliberately
-// unscoped: a blocker outside the pane's scope still blocks, so a scoped map
-// would under-report.
+// core.BlockerGraph for the whole store, which answers both counts from a
+// single core.OpenBlockers read rather than one per question. The graph is
+// deliberately unscoped: a blocker outside the pane's scope still blocks, so a
+// scoped graph would under-report.
 func (s *source) rows(ctx context.Context, sc scope) ([]row, error) {
 	if s.slugs == nil {
 		projects, err := s.core.Projects(ctx)
@@ -46,14 +48,16 @@ func (s *source) rows(ctx context.Context, sc scope) ([]row, error) {
 	if err != nil {
 		return nil, err
 	}
-	blockers, err := s.core.OpenBlockers(ctx)
+	graph, err := s.core.BlockerGraph(ctx)
 	if err != nil {
 		return nil, err
 	}
 
 	rows := make([]row, 0, len(issues))
 	for _, issue := range issues {
-		rows = append(rows, s.rowOf(issue, len(blockers[issue.ID])))
+		annotated := s.rowOf(issue, graph.BlockedBy(issue.ID))
+		annotated.unblocks = graph.Unblocks(issue.ID)
+		rows = append(rows, annotated)
 	}
 	return rows, nil
 }
