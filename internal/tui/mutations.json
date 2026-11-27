@@ -1,5 +1,5 @@
 {
-  "note": "Live controls for internal/tui, the two-pane navigator. Golden frames are regression cover, not controls: a frame test fails on any byte diff and therefore proves nothing about a specific clause, which is this repository's dominant defect class wearing a costume. These sit on the load-bearing branches qy3de.11, qy3de.6 and qy3de.7 name — the cursor's id-tracking, the filter predicate, the truncation rule, the row set's status filter, the picker's row/line coordinate conversion, the direction of every relation heading, the modal's row-applicability logic, the editor's two refusals, the reopen prompt and the warning sink — split by branch where one clause is too coarse to mutate in one place. Seeded by qy3de.11; the follow half added by qy3de.12; the write set by qy3de.13; the poll, the stale marker and the redraw/retarget split by qy3de.14; esc's layer ordering by m3z5y. tc2x5 re-cut the redraw/retarget pair onto the two facts the pane can read — which issue is on screen, and the width it was rendered into — instead of the intent the caller passed, and split them three ways so each clause has a mutant the other two tests stay green for. g7b23 added `r`, the ready-only narrowing, and moved refresh to `R`: its controls sit on the predicate itself, on both directions of the toggle, and on each of the two paths that re-derive the visible row set — applyFilter and refresh — because a golden frame would pass whichever rows those returned. bvjgn added `y`: one control on the expression that chooses the id, because a test asserting only that some clipboard command came back passes with the cursor row's id in place of the pane's, one on the refusal an empty row set gets, and one on the LINE it reports through, because m.message would relayout both panes for a keystroke that wrote nothing and a test reading the footer alone would not notice. #14 added the board: one control per column-derivation branch, on Closed taking core's order rather than the list's, on `B` carrying the cursor's column, on `tab`'s landing row and wrap, on the column count and both scroll directions, on the age source per column, on each optional part of a card's third line, and on the heading marker both as text and as the focused column only. #8 added long and empty columns: controls on the column scrolling to the cursor's card and by one card rather than a page, on the range appearing only on overflow and counting from one, and on the empty hint — `nothing closed` in Closed alone, `none` everywhere else, and only under an empty column. #11 added the board's narrowings and cursor landing: controls on `r to show blocked` appearing only under `r` and only in Blocked, on `C`'s notice and on `C` leaving the list's own setting alone, and on the cursor landing on the next card, else the previous one, else the nearest column with a card, looking both ways and only when a card left. The `r` predicate, the poll and the stale marker are the list's and get board-path tests but no second control.",
+  "note": "Live controls for internal/tui, the two-pane navigator. Golden frames are regression cover, not controls: a frame test fails on any byte diff and therefore proves nothing about a specific clause, which is this repository's dominant defect class wearing a costume. These sit on the load-bearing branches qy3de.11, qy3de.6 and qy3de.7 name — the cursor's id-tracking, the filter predicate, the truncation rule, the row set's status filter, the picker's row/line coordinate conversion, the direction of every relation heading, the modal's row-applicability logic, the editor's two refusals, the reopen prompt and the warning sink — split by branch where one clause is too coarse to mutate in one place. Seeded by qy3de.11; the follow half added by qy3de.12; the write set by qy3de.13; the poll, the stale marker and the redraw/retarget split by qy3de.14; esc's layer ordering by m3z5y. tc2x5 re-cut the redraw/retarget pair onto the two facts the pane can read — which issue is on screen, and the width it was rendered into — instead of the intent the caller passed, and split them three ways so each clause has a mutant the other two tests stay green for. g7b23 added `r`, the ready-only narrowing, and moved refresh to `R`: its controls sit on the predicate itself, on both directions of the toggle, and on each of the two paths that re-derive the visible row set — applyFilter and refresh — because a golden frame would pass whichever rows those returned. bvjgn added `y`: one control on the expression that chooses the id, because a test asserting only that some clipboard command came back passes with the cursor row's id in place of the pane's, one on the refusal an empty row set gets, and one on the LINE it reports through, because m.message would relayout both panes for a keystroke that wrote nothing and a test reading the footer alone would not notice. #14 added the board: one control per column-derivation branch, on Closed taking core's order rather than the list's, on `B` carrying the cursor's column, on `tab`'s landing row and wrap, on the column count and both scroll directions, on the age source per column, on each optional part of a card's third line, and on the heading marker both as text and as the focused column only. #8 added long and empty columns: controls on the column scrolling to the cursor's card and by one card rather than a page, on the range appearing only on overflow and counting from one, and on the empty hint — `nothing closed` in Closed alone, `none` everywhere else, and only under an empty column. #9 added `unblocks N`: one control on it appearing only when N > 0, and one on the count being core's from the refresh's blocker graph. That the graph is read once per refresh is a cost, checked by BenchmarkBoardRefresh and deliberately not catalogued. #10 added labels: controls on `#label` appearing only when the issue has live labels, on it coming last on line 3, and on both the live and the closed rows taking their labels from the refresh's one live-labels read. #11 added the board's narrowings and cursor landing: controls on `r to show blocked` appearing only under `r` and only in Blocked, on `C`'s notice and on `C` leaving the list's own setting alone, and on the cursor landing on the next card, else the previous one, else the nearest column with a card, looking both ways and only when a card left. The `r` predicate, the poll and the stale marker are the list's and get board-path tests but no second control.",
   "controls": [
     {
       "control": "the-cursor-tracks-an-id",
@@ -454,8 +454,8 @@
       "clause": "A failed refresh keeps the old rows and therefore keeps their sequence state: the token read before source.rows is committed only after that read succeeds, so clearing the transient error cannot leave stale rows reporting fresh (hc6jb)",
       "file": "internal/tui/tui.go",
       "test": "TestFailedRefreshKeepsTheStaleMarker",
-      "old": "\trows, err := m.source.rows(m.ctx, m.scope)\n\tif err != nil {\n\t\treturn nil, nil, err\n\t}\n\tclosed, err",
-      "new": "\trows, err := m.source.rows(m.ctx, m.scope)\n\tm.seq, m.observed = seq, seq\n\tif err != nil {\n\t\treturn nil, nil, err\n\t}\n\tclosed, err"
+      "old": "\trows, err := m.source.rows(m.ctx, m.scope, labels)\n\tif err != nil {\n\t\treturn nil, nil, err\n\t}\n\tclosed, err",
+      "new": "\trows, err := m.source.rows(m.ctx, m.scope, labels)\n\tm.seq, m.observed = seq, seq\n\tif err != nil {\n\t\treturn nil, nil, err\n\t}\n\tclosed, err"
     },
     {
       "control": "a-refresh-clears-the-stale-marker",
@@ -746,6 +746,22 @@
       "new": "\tif true {\n"
     },
     {
+      "control": "unblocks-only-when-it-frees-work",
+      "clause": "A card's `unblocks N` appears only when N > 0, after `blocked by N` on line 3 (#9)",
+      "file": "internal/tui/board.go",
+      "test": "TestACardIsThreeLinesByteForByte",
+      "old": "\tif candidate.unblocks > 0 {\n",
+      "new": "\tif true {\n"
+    },
+    {
+      "control": "unblocks-is-cores-count",
+      "clause": "A card's unblocks count is core's \"only this blocker\" count from the refresh's one blocker-graph read; the pane never computes it (#9)",
+      "file": "internal/tui/source.go",
+      "test": "TestABoardCardSaysHowMuchWorkItAloneHoldsBack",
+      "old": "annotated.unblocks = graph.Unblocks(issue.ID)",
+      "new": "annotated.unblocks = len(issue.ID) - len(issue.ID)"
+    },
+    {
       "control": "heading-marker-is-the-focus",
       "clause": "A heading carries `▸ ` when focused and two spaces otherwise (#14)",
       "file": "internal/tui/board.go",
@@ -896,6 +912,38 @@
       "test": "TestAnEmptyColumnKeepsItsHeadingAndShowsAHint",
       "old": "\tif len(cards) == 0 {\n\t\tlines = append(lines, dimStyle",
       "new": "\tif true {\n\t\tlines = append(lines, dimStyle"
+    },
+    {
+      "control": "card-labels-only-when-present",
+      "clause": "A card's line 3 carries `#label` only when the issue has live labels (#10)",
+      "file": "internal/tui/board.go",
+      "test": "TestACardIsThreeLinesByteForByte",
+      "old": "\tif len(candidate.labels) > 0 {",
+      "new": "\tif true {"
+    },
+    {
+      "control": "card-labels-come-last",
+      "clause": "A card's labels come last on line 3, after `@assignee`, `blocked by N` and `unblocks N` (#10)",
+      "file": "internal/tui/board.go",
+      "test": "TestACardIsThreeLinesByteForByte",
+      "old": "facts = append(facts, \"#\"+strings.Join(candidate.labels, \" #\"))",
+      "new": "facts = append([]string{\"#\" + strings.Join(candidate.labels, \" #\")}, facts...)"
+    },
+    {
+      "control": "rows-carry-the-live-labels",
+      "clause": "A live card's labels come from the refresh's one live-labels read (#10)",
+      "file": "internal/tui/source.go",
+      "test": "TestCardsCarryTheirLiveLabels",
+      "old": "s.rowOf(issue, graph.BlockedBy(issue.ID), labels[issue.ID])",
+      "new": "s.rowOf(issue, graph.BlockedBy(issue.ID), nil)"
+    },
+    {
+      "control": "closed-cards-carry-the-live-labels",
+      "clause": "A closed card's labels come from the same live-labels read as the live cards' (#10)",
+      "file": "internal/tui/source.go",
+      "test": "TestCardsCarryTheirLiveLabels",
+      "old": "s.rowOf(issue, 0, labels[issue.ID])",
+      "new": "s.rowOf(issue, 0, nil)"
     },
     {
       "control": "r-to-show-blocked-only-under-r",

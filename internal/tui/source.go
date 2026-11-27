@@ -23,13 +23,15 @@ type source struct {
 }
 
 // rows reads one scope's row set, in the CLI's order — the store's, never
-// re-sorted — annotated with each issue's open-blocker count.
+// re-sorted — annotated with each issue's open-blocker count and how many
+// issues it alone holds back.
 //
 // Two reads' worth of work, whatever the scope: the issue listing, and one
-// core.OpenBlockers for the whole store. The blocker map is deliberately
-// unscoped: a blocker outside the pane's scope still blocks, so a scoped map
-// would under-report.
-func (s *source) rows(ctx context.Context, sc scope) ([]row, error) {
+// core.BlockerGraph for the whole store, which answers both counts from a
+// single core.OpenBlockers read rather than one per question. The graph is
+// deliberately unscoped: a blocker outside the pane's scope still blocks, so a
+// scoped graph would under-report.
+func (s *source) rows(ctx context.Context, sc scope, labels map[model.ID][]string) ([]row, error) {
 	if s.slugs == nil {
 		projects, err := s.core.Projects(ctx)
 		if err != nil {
@@ -46,14 +48,16 @@ func (s *source) rows(ctx context.Context, sc scope) ([]row, error) {
 	if err != nil {
 		return nil, err
 	}
-	blockers, err := s.core.OpenBlockers(ctx)
+	graph, err := s.core.BlockerGraph(ctx)
 	if err != nil {
 		return nil, err
 	}
 
 	rows := make([]row, 0, len(issues))
 	for _, issue := range issues {
-		rows = append(rows, s.rowOf(issue, len(blockers[issue.ID])))
+		annotated := s.rowOf(issue, graph.BlockedBy(issue.ID), labels[issue.ID])
+		annotated.unblocks = graph.Unblocks(issue.ID)
+		rows = append(rows, annotated)
 	}
 	return rows, nil
 }
@@ -65,16 +69,24 @@ func (s *source) rows(ctx context.Context, sc scope) ([]row, error) {
 //
 // It is read on every row-set read, in both views, because `B` reads nothing:
 // the board has to be on hand the moment the key is pressed.
-func (s *source) closed(ctx context.Context, sc scope) ([]row, error) {
+func (s *source) closed(ctx context.Context, sc scope, labels map[model.ID][]string) ([]row, error) {
 	issues, err := s.core.ClosedIssues(ctx, s.scoped(sc))
 	if err != nil {
 		return nil, err
 	}
 	rows := make([]row, 0, len(issues))
 	for _, issue := range issues {
-		rows = append(rows, s.rowOf(issue, 0))
+		rows = append(rows, s.rowOf(issue, 0, labels[issue.ID]))
 	}
 	return rows, nil
+}
+
+// labels reads every issue's live labels, store-wide, once per row-set read,
+// for both the list's rows and the closed ones. It is unscoped like the
+// blocker map, and it is the ONLY label read a refresh makes: a card never
+// reads its own labels.
+func (s *source) labels(ctx context.Context) (map[model.ID][]string, error) {
+	return s.core.LiveLabels(ctx)
 }
 
 // scoped is the project a read is limited to: the pane's own, or none at all
@@ -88,7 +100,7 @@ func (s *source) scoped(sc scope) *model.ProjectKey {
 }
 
 // rowOf is one issue as the pane holds it, in either view.
-func (s *source) rowOf(issue model.Issue, blockedBy int) row {
+func (s *source) rowOf(issue model.Issue, blockedBy int, labels []string) row {
 	created := issue.CreatedAt
 	return row{
 		id:         issue.ID,
@@ -103,6 +115,7 @@ func (s *source) rowOf(issue model.Issue, blockedBy int) row {
 		created:    &created,
 		started:    issue.StartedAt,
 		closedAt:   issue.ClosedAt,
+		labels:     labels,
 	}
 }
 

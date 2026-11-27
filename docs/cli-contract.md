@@ -913,7 +913,11 @@ and **`Esc` never leaves the board**. `b` still pages the detail pane up.
 
 1. the status mark, `P<n>`, the type and the id, with the **age** flush right;
 2. the title, cut with `…`;
-3. `@assignee` and `blocked by N`, joined with ` · `, each only when present.
+3. `@assignee`, `blocked by N`, `unblocks N` and the issue's live labels as
+   `#label #label` (sorted by name), in that order, joined with ` · `, each
+   only when present, and cut with `…` as one line. `unblocks N` counts the
+   open issues this one alone holds back, the same count as `ready`'s
+   `unblocks N`. A removed label is not shown.
 
 The age counts from when the issue was **created** in Ready and Blocked,
 **started** in In progress, and **closed** in Closed: `m` under an hour, `h`
@@ -931,8 +935,8 @@ heading** and says so under it, dimmed: `nothing closed` in Closed, `r to show
 blocked` in Blocked while `r` is on, and `none` in any other column.
 
 **`/` and `r` narrow every column**, with the list's own filter and predicate.
-Under `r`, Blocked goes empty, and so does any In progress card with an
-unfinished blocker. **`C` changes nothing on the board**, since Closed is always
+Under `r`, Blocked goes empty, and any In progress card with an unfinished
+blocker is hidden too. **`C` changes nothing on the board**, since Closed is always
 there: it says `closed always shown on the board` on the footer until the next
 key, and the list's own `C` is left as it was for when `B` goes back. The poll,
 the `stale · R` marker and `R` work as they do in the list, and `R` refreshes

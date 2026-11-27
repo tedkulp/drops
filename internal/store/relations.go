@@ -277,6 +277,32 @@ func (read reader) IssueLabels(ctx context.Context, issue model.ID) ([]model.Lab
 	return collect(rows, err, "list Issue labels", scanLabel)
 }
 
+// LiveLabels maps every Issue with a live label to its live label names, in
+// name order, across the whole store. It is the board's one label read per
+// refresh, so it has its own live-only query rather than filtering the export
+// read below, which carries every tombstoned membership a store has ever had.
+func (read reader) LiveLabels(ctx context.Context) (map[model.ID][]string, error) {
+	rows, err := read.ex.QueryContext(ctx,
+		`SELECT issue_id, label FROM labels
+		 WHERE tombstoned = 0 ORDER BY issue_id, label`)
+	if err != nil {
+		return nil, fmt.Errorf("list live labels: %w", err)
+	}
+	defer func() { _ = rows.Close() }()
+	labels := make(map[model.ID][]string)
+	for rows.Next() {
+		var issue, name string
+		if err := rows.Scan(&issue, &name); err != nil {
+			return nil, fmt.Errorf("list live labels: %w", err)
+		}
+		labels[model.ID(issue)] = append(labels[model.ID(issue)], name)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("list live labels: %w", err)
+	}
+	return labels, nil
+}
+
 // Labels lists every membership, tombstoned included, for export.
 func (read reader) Labels(ctx context.Context) ([]model.Label, error) {
 	rows, err := read.ex.QueryContext(ctx,

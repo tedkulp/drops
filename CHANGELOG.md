@@ -20,6 +20,16 @@ using.
   the view, the cursor goes to the next card in its column, else the previous
   one, else the nearest column with a card. See the contract's
   [The board](docs/cli-contract.md#the-board).
+- **`unblocks N` on board cards.** A card's third line now says how many open
+  issues it alone holds back, after `blocked by N` and only when N > 0 — the
+  same count `ready` shows. Both counts come from one read of the blocker
+  graph, through a new core read (`BlockerGraph`) that answers blocked-by and
+  unblocks together, so a board refresh still reads `OpenBlockers` once.
+  `UnblockImpacts` now counts through it, unchanged for its callers.
+- **Labels on board cards.** A card's third line ends with the issue's live
+  labels, `#label #label`, sorted, after `@assignee`, `blocked by N` and
+  `unblocks N`, and only when it has any. They come from a new store-wide core
+  read (`LiveLabels`) made once per refresh, never one read per card.
 
 ## 0.3.0 — 2026-09-29
 

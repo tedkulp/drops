@@ -58,6 +58,14 @@
       "new": "if len(open) < 1 {"
     },
     {
+      "control": "blocker-graph-unblocks-count-sole-blockers",
+      "clause": "The \"only this blocker\" rule still holds when unblock counts come from a blocker graph the caller already holds rather than from UnblockImpacts, so one read can answer both blocked-by and unblocks (#9)",
+      "file": "internal/core/graph.go",
+      "test": "TestBlockerGraphCountsUnblocksOnlyForSoleBlockers",
+      "old": "if len(open) != 1 {",
+      "new": "if len(open) == 0 {"
+    },
+    {
       "control": "deferral-boundary-is-strict",
       "clause": "A deferral at exactly now has passed, so the Issue is ready rather than still deferred (dw32p.30)",
       "file": "internal/core/graph.go",
@@ -811,6 +819,24 @@
       "test": "TestClosedIssuesLeaveOutLiveAndTombstonedIssues",
       "old": "filter := IssueFilter{Project: project, Statuses: []model.Status{model.StatusClosed}}",
       "new": "filter := IssueFilter{Project: project, Statuses: []model.Status{model.StatusClosed}, IncludeTombstoned: true}"
+    },
+    {
+      "control": "live-labels-leave-out-tombstoned",
+      "clause": "The live-labels read leaves out a tombstoned membership, so a removed label never shows on a card (#10)",
+      "file": "internal/store/relations.go",
+      "package": "./internal/core",
+      "test": "TestLiveLabelsLeaveOutATombstonedMembership",
+      "old": "`SELECT issue_id, label FROM labels\n\t\t WHERE tombstoned = 0 ORDER BY issue_id, label`",
+      "new": "`SELECT issue_id, label FROM labels\n\t\t ORDER BY issue_id, label`"
+    },
+    {
+      "control": "live-labels-are-sorted-by-name",
+      "clause": "The live-labels read returns each issue's names sorted, so a card's labels read in one order (#10)",
+      "file": "internal/store/relations.go",
+      "package": "./internal/core",
+      "test": "TestLiveLabelsComeBackSortedByName",
+      "old": "WHERE tombstoned = 0 ORDER BY issue_id, label`",
+      "new": "WHERE tombstoned = 0 ORDER BY issue_id, label DESC`"
     }
   ]
 }
