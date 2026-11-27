@@ -240,6 +240,22 @@ func (f *fixture) claim(id model.ID, who string) {
 	}
 }
 
+// label and unlabel add and remove a label from outside the pane. A removed
+// label is a tombstoned membership, which is what a card must not show.
+func (f *fixture) label(id model.ID, name string) {
+	f.t.Helper()
+	if _, err := f.core.SetLabel(f.t.Context(), id, name, true); err != nil {
+		f.t.Fatalf("label %s %q: %v", id, name, err)
+	}
+}
+
+func (f *fixture) unlabel(id model.ID, name string) {
+	f.t.Helper()
+	if _, err := f.core.SetLabel(f.t.Context(), id, name, false); err != nil {
+		f.t.Fatalf("unlabel %s %q: %v", id, name, err)
+	}
+}
+
 // close closes an issue with a reason from outside the pane, which is how a
 // fixture reaches the state `reopen` is offered from.
 func (f *fixture) close(id model.ID, reason string) {

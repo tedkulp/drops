@@ -40,6 +40,9 @@ type row struct {
 	kind                       model.IssueType
 	assignee                   string
 	created, started, closedAt *model.Timestamp
+	// labels is the issue's live label names, sorted. It comes from one
+	// core.LiveLabels call per refresh, never one read per card.
+	labels []string
 }
 
 // scope is what the row set covers: qy3de.4's `a` and `C`.
