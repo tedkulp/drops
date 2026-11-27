@@ -102,20 +102,25 @@ func (s *source) scoped(sc scope) *model.ProjectKey {
 // rowOf is one issue as the pane holds it, in either view.
 func (s *source) rowOf(issue model.Issue, blockedBy int, labels []string) row {
 	created := issue.CreatedAt
+	closeReason := ""
+	if issue.CloseReason != nil {
+		closeReason = *issue.CloseReason
+	}
 	return row{
-		id:         issue.ID,
-		project:    s.slugs[issue.ProjectKey],
-		status:     issue.Status,
-		priority:   issue.Priority,
-		title:      issue.Title,
-		tombstoned: issue.Tombstone == model.Tombstoned,
-		blockedBy:  blockedBy,
-		kind:       issue.Type,
-		assignee:   assigneeOf(issue),
-		created:    &created,
-		started:    issue.StartedAt,
-		closedAt:   issue.ClosedAt,
-		labels:     labels,
+		closeReason: closeReason,
+		id:          issue.ID,
+		project:     s.slugs[issue.ProjectKey],
+		status:      issue.Status,
+		priority:    issue.Priority,
+		title:       issue.Title,
+		tombstoned:  issue.Tombstone == model.Tombstoned,
+		blockedBy:   blockedBy,
+		kind:        issue.Type,
+		assignee:    assigneeOf(issue),
+		created:     &created,
+		started:     issue.StartedAt,
+		closedAt:    issue.ClosedAt,
+		labels:      labels,
 	}
 }
 

@@ -187,15 +187,23 @@ func (m *Model) askToReopen(id model.ID) {
 	if m.detailView.Issue.CloseReason != nil {
 		reason = *m.detailView.Issue.CloseReason
 	}
+	m.confirmReopen(id, reason, func() {
+		m.write(func() error {
+			_, err := m.source.core.SetIssueStatus(m.ctx, id, model.StatusOpen, "")
+			return err
+		})
+	})
+}
+
+// confirmReopen is reopen's y/N over a close reason of the given text, with
+// reopen as what `y` runs. It is shared by `x` → reopen and by the board's
+// moves out of Closed, which reopen into open or into In progress: the
+// question is the same whichever status the issue is leaving Closed for.
+func (m *Model) confirmReopen(id model.ID, reason string, reopen func()) {
 	m.ask = &question{
 		prompt: fmt.Sprintf("reopen %s? this discards its %d-character close reason  [y/N]",
 			id, len(reason)),
-		confirm: func() {
-			m.write(func() error {
-				_, err := m.source.core.SetIssueStatus(m.ctx, id, model.StatusOpen, "")
-				return err
-			})
-		},
+		confirm: reopen,
 	}
 }
 

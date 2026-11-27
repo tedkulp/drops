@@ -182,25 +182,177 @@ func TestAMovedCardTakesTheCursorIntoItsNewColumn(t *testing.T) {
 	}
 }
 
-// Until the next ticket wires them, the two moves that must ask first — into
-// Closed, and out of it — write nothing rather than skip the asking.
-func TestTheMovesThatMustAskWriteNothingYet(t *testing.T) {
-	fixture := newFixture(t, "work", "done")
+// The clause: `m` → closed is the `x close` $EDITOR flow, not a write of its
+// own. Choosing the row returns the editor's command and writes nothing; the
+// real editor's text, trimmed, is the stored reason, and the claim is kept.
+func TestMovingACardToClosedGoesThroughTheEditor(t *testing.T) {
+	requireShell(t)
+	fixture := newFixture(t, "work")
 	fixture.issue("work", 2)
+	fixture.setStatus("work", model.StatusInProgress)
+	fixture.claim("work", "owner")
+	fixture.editor = editorWrites("  done on the board\n\n")
+
+	pane := onBoard(t, fixture, 200, 50)
+	openMoveOn(t, pane, "work")
+	if cmd := chooseRow(t, pane, "closed"); cmd == nil {
+		t.Fatal("enter on `closed` returned no command; nothing would run the editor")
+	}
+	if got := fixture.reread("work").Status; got != model.StatusInProgress {
+		t.Fatalf("status = %s before the editor ran, want in_progress", got)
+	}
+	runEditor(t, pane, editClose, "work")
+
+	stored := fixture.reread("work")
+	if stored.Status != model.StatusClosed {
+		t.Fatalf("status = %s, want closed", stored.Status)
+	}
+	if stored.CloseReason == nil || *stored.CloseReason != "done on the board" {
+		t.Fatalf("close reason = %v, want the editor's trimmed text", stored.CloseReason)
+	}
+	if stored.Assignee == nil || *stored.Assignee != "owner" {
+		t.Fatalf("assignee = %v, want the claim kept: closing never releases", stored.Assignee)
+	}
+	if pane.focus != colClosed || pane.cursor.id != "work" {
+		t.Fatalf("cursor = %s in %s, want work in Closed", pane.cursor.id, columnNames[pane.focus])
+	}
+}
+
+// The clause: a move out of Closed, when there is a close reason to lose,
+// first asks reopen's y/N, which says how long that reason is. Choosing the
+// row writes nothing; `y` reopens, and the cursor follows the card out.
+func TestLeavingClosedAsksTheReopenQuestionFirst(t *testing.T) {
+	fixture := newFixture(t, "done")
 	fixture.issue("done", 2)
 	fixture.close("done", "finished")
 
 	pane := onBoard(t, fixture, 200, 50)
-	openMoveOn(t, pane, "work")
-	if cmd := chooseRow(t, pane, "closed"); cmd != nil {
-		t.Fatal("closing returned a command; it is not wired yet")
-	}
-	if got := fixture.reread("work").Status; got != model.StatusOpen {
-		t.Fatalf("work status = %s, want open", got)
-	}
 	openMoveOn(t, pane, "done")
 	chooseRow(t, pane, "open")
-	if got := fixture.reread("done"); got.Status != model.StatusClosed || got.CloseReason == nil {
-		t.Fatalf("done = %s with reason %v, want closed with its reason", got.Status, got.CloseReason)
+	if got := fixture.reread("done").Status; got != model.StatusClosed {
+		t.Fatalf("status = %s before the answer, want closed", got)
+	}
+	if pane.ask == nil {
+		t.Fatal("leaving Closed put up no question; the close reason would be lost unasked")
+	}
+	want := "reopen done? this discards its 8-character close reason  [y/N]"
+	if pane.ask.prompt != want {
+		t.Fatalf("prompt = %q, want %q", pane.ask.prompt, want)
+	}
+	press(t, pane, "y")
+	if got := fixture.reread("done").Status; got != model.StatusOpen {
+		t.Fatalf("status = %s after y, want open", got)
+	}
+	if pane.focus != colReady || pane.cursor.id != "done" {
+		t.Fatalf("cursor = %s in %s, want done in Ready", pane.cursor.id, columnNames[pane.focus])
+	}
+}
+
+// The clause: with no close reason there is nothing to lose, so leaving
+// Closed asks nothing and writes at once.
+func TestLeavingClosedWithNoReasonAsksNothing(t *testing.T) {
+	fixture := newFixture(t, "bare")
+	fixture.issue("bare", 2)
+	fixture.close("bare", "")
+	if reason := fixture.reread("bare").CloseReason; reason != nil {
+		t.Fatalf("precondition: close reason = %q, want none", *reason)
+	}
+
+	pane := onBoard(t, fixture, 200, 50)
+	openMoveOn(t, pane, "bare")
+	chooseRow(t, pane, "open")
+	if pane.ask != nil {
+		t.Fatalf("asked %q with no close reason to lose", pane.ask.prompt)
+	}
+	if got := fixture.reread("bare").Status; got != model.StatusOpen {
+		t.Fatalf("status = %s, want open with no question asked", got)
+	}
+}
+
+// Closed → in progress asks reopen's question first, then applies the
+// start-and-claim rule: an unclaimed card comes back in_progress and claimed
+// for the author.
+func TestClosedToInProgressAsksThenStartsAndClaims(t *testing.T) {
+	fixture := newFixture(t, "done")
+	fixture.issue("done", 2)
+	fixture.close("done", "finished")
+
+	pane := onBoard(t, fixture, 200, 50)
+	openMoveOn(t, pane, "done")
+	chooseRow(t, pane, "in progress")
+	if pane.ask == nil {
+		t.Fatal("Closed → in progress put up no question")
+	}
+	if got := fixture.reread("done").Status; got != model.StatusClosed {
+		t.Fatalf("status = %s before the answer, want closed", got)
+	}
+	press(t, pane, "y")
+	stored := fixture.reread("done")
+	if stored.Status != model.StatusInProgress {
+		t.Fatalf("status = %s after y, want in_progress", stored.Status)
+	}
+	if stored.Assignee == nil || *stored.Assignee != "tester" {
+		t.Fatalf("assignee = %v, want the author, tester", stored.Assignee)
+	}
+	if stored.CloseReason != nil {
+		t.Fatalf("close reason = %q, want it gone with the reopen", *stored.CloseReason)
+	}
+	if pane.focus != colInProgress || pane.cursor.id != "done" {
+		t.Fatalf("cursor = %s in %s, want done in In progress", pane.cursor.id, columnNames[pane.focus])
+	}
+}
+
+// Backing out writes nothing and leaves the card and cursor where they were:
+// an empty editor file, a non-zero editor exit, and any answer but `y` to the
+// reopen question. The refusals themselves are owned by the list's controls;
+// this is the board path through them.
+func TestBackingOutOfAMoveWritesNothingAndLeavesTheCursor(t *testing.T) {
+	requireShell(t)
+	for _, want := range []struct {
+		name   string
+		card   model.ID
+		row    string
+		editor []string
+		status model.Status
+		column column
+	}{
+		{"an empty reason", "work", "closed", shEditor(":"), model.StatusOpen, colReady},
+		{"a non-zero exit", "work", "closed",
+			shEditor(`printf %s 'typed then abandoned' > "$1"; exit 1`), model.StatusOpen, colReady},
+		{"a declined reopen", "done", "open", nil, model.StatusClosed, colClosed},
+	} {
+		t.Run(want.name, func(t *testing.T) {
+			fixture := newFixture(t, "work", "done")
+			fixture.issue("work", 2)
+			fixture.issue("done", 2)
+			fixture.close("done", "finished")
+			if want.editor != nil {
+				fixture.editor = want.editor
+			}
+
+			pane := onBoard(t, fixture, 200, 50)
+			openMoveOn(t, pane, want.card)
+			cmd := chooseRow(t, pane, want.row)
+			if want.editor != nil {
+				if cmd == nil {
+					t.Fatal("closing returned no editor command")
+				}
+				runEditor(t, pane, editClose, want.card)
+			} else {
+				press(t, pane, "n")
+			}
+
+			stored := fixture.reread(want.card)
+			if stored.Status != want.status {
+				t.Fatalf("status = %s, want %s: backing out writes nothing", stored.Status, want.status)
+			}
+			if want.card == "done" && (stored.CloseReason == nil || *stored.CloseReason != "finished") {
+				t.Fatalf("close reason = %v, want it kept", stored.CloseReason)
+			}
+			if pane.focus != want.column || pane.cursor.id != want.card {
+				t.Fatalf("cursor = %s in %s, want %s left in %s",
+					pane.cursor.id, columnNames[pane.focus], want.card, columnNames[want.column])
+			}
+		})
 	}
 }

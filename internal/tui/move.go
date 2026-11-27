@@ -61,25 +61,33 @@ func (m *Model) openMove() {
 	card := cards[m.cursor.position]
 	rows, targets := moveRows(card.status)
 	opened := newPicker("Move "+string(card.id), rows)
-	m.modal, m.kind, m.targets, m.target, m.moving = &opened, modalMove, targets, card.id, card.status
+	m.modal, m.kind, m.targets, m.target, m.moving = &opened, modalMove, targets, card.id, card
 	m.modal.scroll(m.detailRows(m.geo()))
 }
 
-// moveCard is `enter` on one of the move picker's rows: card id, which was in
-// status from when `m` was pressed, goes to target.
+// moveCard is `enter` on one of the move picker's rows: card, as the board
+// drew it when `m` was pressed, goes to target.
 //
-// It returns a command because a move into Closed will run $EDITOR, as
-// `x close` does. Every move is last-write-wins, like every `x` write, and no
-// move releases a claim. Afterwards refresh carries the cursor on the card's
-// id into whichever column it landed in.
-func (m *Model) moveCard(id model.ID, from model.Status, target moveTarget) tea.Cmd {
-	if target == moveClosed || from == model.StatusClosed {
-		// Into Closed asks for a reason and out of it asks before
-		// discarding one; until both are wired here they write nothing,
-		// rather than move without asking.
-		m.notice = "not on the board yet: use x to close or reopen"
+// A move out of Closed first asks reopen's y/N, because leaving Closed nulls
+// the close reason, and asks only when there is a reason to lose: the
+// question states what is discarded, and with nothing discarded it would be
+// an "are you sure". Anything but `y` writes nothing.
+//
+// Every move is last-write-wins, like every `x` write, and no move releases a
+// claim. Afterwards refresh carries the cursor on the card's id into
+// whichever column it landed in; a move that wrote nothing leaves it put.
+func (m *Model) moveCard(card row, target moveTarget) tea.Cmd {
+	if card.status == model.StatusClosed && card.closeReason != "" {
+		m.confirmReopen(card.id, card.closeReason, func() { m.moveTo(card.id, target) })
 		return nil
 	}
+	return m.moveTo(card.id, target)
+}
+
+// moveTo is the write a move makes once nothing is left to ask. It returns a
+// command because a move into Closed runs $EDITOR, the same flow as
+// `x close`: an empty reason or a non-zero exit writes nothing.
+func (m *Model) moveTo(id model.ID, target moveTarget) tea.Cmd {
 	switch target {
 	case moveOpen:
 		if m.write(func() error {
@@ -90,6 +98,8 @@ func (m *Model) moveCard(id model.ID, from model.Status, target moveTarget) tea.
 		}
 	case moveInProgress:
 		m.start(id)
+	case moveClosed:
+		return m.edit(editClose, id)
 	}
 	return nil
 }
