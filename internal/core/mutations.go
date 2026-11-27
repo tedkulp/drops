@@ -102,6 +102,56 @@ func (core *Core) ClaimIssue(ctx context.Context, id model.ID, assignee string) 
 	return changed, err
 }
 
+// StartIssue puts an Issue in progress and, if nobody holds its claim, claims
+// it for author: starting work and taking it as one write, in one transaction
+// and one revision.
+//
+// It differs from SetIssueStatus(in_progress) followed by ClaimIssue in the one
+// way that matters to a person dragging a card: an existing claim, whoever
+// holds it, is left alone and never refuses the start. The historical empty
+// assignee counts as unclaimed. started_at is set only the first time, a closed
+// Issue loses its close metadata as it would entering in_progress any other
+// way, and a tombstoned Issue is refused with ErrConflict like every Issue
+// write. An Issue already in progress and already claimed is returned
+// unchanged, without a revision. It never releases a claim.
+func (core *Core) StartIssue(ctx context.Context, id model.ID, author string) (model.Issue, error) {
+	if author == "" {
+		return model.Issue{}, fmt.Errorf("%w: empty author", model.ErrInvalid)
+	}
+	var changed model.Issue
+	err := core.store.WithTx(ctx, func(ctx context.Context, tx *store.Tx) error {
+		current, err := tx.Issue(ctx, id)
+		if err != nil {
+			return err
+		}
+		if current.Tombstone == model.Tombstoned {
+			return fmt.Errorf("%w: Issue %s is tombstoned", model.ErrConflict, id)
+		}
+		unclaimed := current.Assignee == nil || *current.Assignee == ""
+		if current.Status == model.StatusInProgress && !unclaimed {
+			changed = current
+			return nil
+		}
+		observed := current.Revision
+		next, err := observed.Next(core.replica)
+		if err != nil {
+			return err
+		}
+		stamp := core.timestamp()
+		enterStatus(&current, model.StatusInProgress, "", stamp)
+		if unclaimed {
+			current.Assignee = &author
+		}
+		current.UpdatedAt, current.Revision = stamp, next
+		if err := tx.UpdateIssue(ctx, current, observed); err != nil {
+			return err
+		}
+		changed = current
+		return nil
+	})
+	return changed, err
+}
+
 // ReleaseIssue removes an Issue's claim.
 func (core *Core) ReleaseIssue(ctx context.Context, id model.ID) (model.Issue, error) {
 	var unassigned *string

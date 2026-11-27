@@ -18,6 +18,7 @@ const (
 	modalFollow modalKind = iota
 	modalActions
 	modalPriority
+	modalMove
 )
 
 // actionVerb is one row of the Actions modal.
@@ -216,14 +217,18 @@ func (m *Model) setPriority(id model.ID, level int) {
 // is a fault of this session, so they are a line rather than a modal. A failed
 // write leaves the store alone: core's writes are one transaction each, so
 // there is nothing here to undo.
-func (m *Model) write(do func() error) {
+//
+// It reports whether the write landed, for a caller with more to say after
+// one that did.
+func (m *Model) write(do func() error) bool {
 	err := do()
 	if err != nil {
 		m.message = "error: " + err.Error()
-		return
+		return false
 	}
 	m.drainWarnings()
 	m.fail(m.refresh())
+	return true
 }
 
 // drainWarnings empties the channel cli redirected core's warning sink onto.

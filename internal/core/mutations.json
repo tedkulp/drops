@@ -571,15 +571,15 @@
       "clause": "Closing an Issue stamps ClosedAt and keeps the reason, and reopening clears both (dw32p.7)",
       "file": "internal/core/relations.go",
       "test": "TestIssueLifecycleAndRelationsAdvanceRevisionedState",
-      "old": "\t\t\tcurrent.ClosedAt = &stamp\n\t\t\tif reason == \"\" {",
-      "new": "\t\t\tif reason == \"\" {"
+      "old": "\t\tissue.ClosedAt = &stamp\n\t\tif reason == \"\" {",
+      "new": "\t\tif reason == \"\" {"
     },
     {
       "control": "starting-stamps-started-at-once",
       "clause": "Moving an Issue to in-progress stamps StartedAt the first time only, so re-starting does not rewrite when work began (dw32p.7)",
       "file": "internal/core/relations.go",
       "test": "TestIssueLifecycleAndRelationsAdvanceRevisionedState",
-      "old": "\t\t\tif current.StartedAt == nil {\n\t\t\t\tcurrent.StartedAt = &stamp\n\t\t\t}",
+      "old": "\t\tif issue.StartedAt == nil {\n\t\t\tissue.StartedAt = &stamp\n\t\t}",
       "new": ""
     },
     {
@@ -837,6 +837,38 @@
       "test": "TestLiveLabelsComeBackSortedByName",
       "old": "WHERE tombstoned = 0 ORDER BY issue_id, label`",
       "new": "WHERE tombstoned = 0 ORDER BY issue_id, label DESC`"
+    },
+    {
+      "control": "start-claims-only-when-unclaimed",
+      "clause": "StartIssue claims the Issue for the author when nobody holds the claim, in the same write that starts it (#12)",
+      "file": "internal/core/mutations.go",
+      "test": "TestStartIssueClaimsAnUnclaimedIssueForTheAuthor",
+      "old": "\t\tif unclaimed {\n\t\t\tcurrent.Assignee = &author\n\t\t}",
+      "new": "\t\tif false {\n\t\t\tcurrent.Assignee = &author\n\t\t}"
+    },
+    {
+      "control": "start-leaves-an-existing-claim-alone",
+      "clause": "StartIssue leaves someone else's claim as it is and still starts the Issue (#12)",
+      "file": "internal/core/mutations.go",
+      "test": "TestStartIssueLeavesAnExistingClaimAloneAndStillStarts",
+      "old": "\t\tif unclaimed {\n\t\t\tcurrent.Assignee = &author\n\t\t}",
+      "new": "\t\tif true {\n\t\t\tcurrent.Assignee = &author\n\t\t}"
+    },
+    {
+      "control": "start-sets-started-at-only-once",
+      "clause": "StartIssue sets started_at only the first time the Issue enters In progress (#12)",
+      "file": "internal/core/relations.go",
+      "test": "TestStartIssueSetsStartedAtOnlyTheFirstTime",
+      "old": "\t\tif issue.StartedAt == nil {\n",
+      "new": "\t\tif true {\n"
+    },
+    {
+      "control": "start-refuses-a-tombstoned-issue",
+      "clause": "StartIssue keeps core's refusal of a tombstoned Issue and writes nothing (#12)",
+      "file": "internal/core/mutations.go",
+      "test": "TestStartIssueRefusesATombstonedIssue",
+      "old": "\t\tif current.Tombstone == model.Tombstoned {\n\t\t\treturn fmt.Errorf(\"%w: Issue %s is tombstoned\", model.ErrConflict, id)\n\t\t}\n\t\tunclaimed :=",
+      "new": "\t\tif false {\n\t\t\treturn fmt.Errorf(\"%w: Issue %s is tombstoned\", model.ErrConflict, id)\n\t\t}\n\t\tunclaimed :="
     }
   ]
 }
