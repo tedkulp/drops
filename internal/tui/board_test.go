@@ -598,7 +598,7 @@ func TestAnEmptyColumnKeepsItsHeadingAndShowsAHint(t *testing.T) {
 		{colInProgress, "none"},
 		{colClosed, "nothing closed"},
 	} {
-		lines := strings.Split(columnBody(testcase.col, nil, -1, 28, 8, now), "\n")
+		lines := strings.Split(columnBody(testcase.col, nil, -1, 28, 8, now, false), "\n")
 		wantHeading := fmt.Sprintf("  %-26s", columnNames[testcase.col]+" 0")
 		if got := plain(lines[0]); got != wantHeading {
 			t.Fatalf("%s: heading line = %q, want %q", columnNames[testcase.col], got, wantHeading)
@@ -613,7 +613,7 @@ func TestAnEmptyColumnKeepsItsHeadingAndShowsAHint(t *testing.T) {
 	}
 
 	occupied := row{id: "k3f9x", status: model.StatusOpen, priority: 1, kind: model.TypeTask, title: "a card"}
-	lines := strings.Split(plain(columnBody(colReady, []row{occupied}, 0, 28, 8, now)), "\n")
+	lines := strings.Split(plain(columnBody(colReady, []row{occupied}, 0, 28, 8, now, false)), "\n")
 	if !strings.HasPrefix(lines[1], "○ P1 task k3f9x") {
 		t.Fatalf("a column with a card: line under the heading = %q, want the card", lines[1])
 	}

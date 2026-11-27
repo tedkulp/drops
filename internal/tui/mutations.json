@@ -1,5 +1,5 @@
 {
-  "note": "Live controls for internal/tui, the two-pane navigator. Golden frames are regression cover, not controls: a frame test fails on any byte diff and therefore proves nothing about a specific clause, which is this repository's dominant defect class wearing a costume. These sit on the load-bearing branches qy3de.11, qy3de.6 and qy3de.7 name — the cursor's id-tracking, the filter predicate, the truncation rule, the row set's status filter, the picker's row/line coordinate conversion, the direction of every relation heading, the modal's row-applicability logic, the editor's two refusals, the reopen prompt and the warning sink — split by branch where one clause is too coarse to mutate in one place. Seeded by qy3de.11; the follow half added by qy3de.12; the write set by qy3de.13; the poll, the stale marker and the redraw/retarget split by qy3de.14; esc's layer ordering by m3z5y. tc2x5 re-cut the redraw/retarget pair onto the two facts the pane can read — which issue is on screen, and the width it was rendered into — instead of the intent the caller passed, and split them three ways so each clause has a mutant the other two tests stay green for. g7b23 added `r`, the ready-only narrowing, and moved refresh to `R`: its controls sit on the predicate itself, on both directions of the toggle, and on each of the two paths that re-derive the visible row set — applyFilter and refresh — because a golden frame would pass whichever rows those returned. bvjgn added `y`: one control on the expression that chooses the id, because a test asserting only that some clipboard command came back passes with the cursor row's id in place of the pane's, one on the refusal an empty row set gets, and one on the LINE it reports through, because m.message would relayout both panes for a keystroke that wrote nothing and a test reading the footer alone would not notice. #14 added the board: one control per column-derivation branch, on Closed taking core's order rather than the list's, on `B` carrying the cursor's column, on `tab`'s landing row and wrap, on the column count and both scroll directions, on the age source per column, on each optional part of a card's third line, and on the heading marker both as text and as the focused column only. #8 added long and empty columns: controls on the column scrolling to the cursor's card and by one card rather than a page, on the range appearing only on overflow and counting from one, and on the empty hint — `nothing closed` in Closed alone, `none` everywhere else, and only under an empty column.",
+  "note": "Live controls for internal/tui, the two-pane navigator. Golden frames are regression cover, not controls: a frame test fails on any byte diff and therefore proves nothing about a specific clause, which is this repository's dominant defect class wearing a costume. These sit on the load-bearing branches qy3de.11, qy3de.6 and qy3de.7 name — the cursor's id-tracking, the filter predicate, the truncation rule, the row set's status filter, the picker's row/line coordinate conversion, the direction of every relation heading, the modal's row-applicability logic, the editor's two refusals, the reopen prompt and the warning sink — split by branch where one clause is too coarse to mutate in one place. Seeded by qy3de.11; the follow half added by qy3de.12; the write set by qy3de.13; the poll, the stale marker and the redraw/retarget split by qy3de.14; esc's layer ordering by m3z5y. tc2x5 re-cut the redraw/retarget pair onto the two facts the pane can read — which issue is on screen, and the width it was rendered into — instead of the intent the caller passed, and split them three ways so each clause has a mutant the other two tests stay green for. g7b23 added `r`, the ready-only narrowing, and moved refresh to `R`: its controls sit on the predicate itself, on both directions of the toggle, and on each of the two paths that re-derive the visible row set — applyFilter and refresh — because a golden frame would pass whichever rows those returned. bvjgn added `y`: one control on the expression that chooses the id, because a test asserting only that some clipboard command came back passes with the cursor row's id in place of the pane's, one on the refusal an empty row set gets, and one on the LINE it reports through, because m.message would relayout both panes for a keystroke that wrote nothing and a test reading the footer alone would not notice. #14 added the board: one control per column-derivation branch, on Closed taking core's order rather than the list's, on `B` carrying the cursor's column, on `tab`'s landing row and wrap, on the column count and both scroll directions, on the age source per column, on each optional part of a card's third line, and on the heading marker both as text and as the focused column only. #8 added long and empty columns: controls on the column scrolling to the cursor's card and by one card rather than a page, on the range appearing only on overflow and counting from one, and on the empty hint — `nothing closed` in Closed alone, `none` everywhere else, and only under an empty column. #11 added the board's narrowings and cursor landing: controls on `r to show blocked` appearing only under `r` and only in Blocked, on `C`'s notice and on `C` leaving the list's own setting alone, and on the cursor landing on the next card, else the previous one, else the nearest column with a card, looking both ways and only when a card left. The `r` predicate, the poll and the stale marker are the list's and get board-path tests but no second control.",
   "controls": [
     {
       "control": "the-cursor-tracks-an-id",
@@ -155,7 +155,7 @@
     },
     {
       "control": "y-reports-on-the-footer-not-the-message-line",
-      "clause": "`y` acknowledges through m.notice, which replaces the footer's left side and dies on the next keypress, and NOT m.message, which costs a pane row via messageLines and would relayout both panes for a keystroke that changed nothing about the store — qy3de.14 \u00a7Q5's argument for the stale marker run the other way (bvjgn)",
+      "clause": "`y` acknowledges through m.notice, which replaces the footer's left side and dies on the next keypress, and NOT m.message, which costs a pane row via messageLines and would relayout both panes for a keystroke that changed nothing about the store — qy3de.14 §Q5's argument for the stale marker run the other way (bvjgn)",
       "file": "internal/tui/tui.go",
       "test": "TestYSaysOnTheFooterWhatItSent",
       "old": "\tm.notice = \"sent \" + string(id) + \" to the clipboard\"",
@@ -896,6 +896,78 @@
       "test": "TestAnEmptyColumnKeepsItsHeadingAndShowsAHint",
       "old": "\tif len(cards) == 0 {\n\t\tlines = append(lines, dimStyle",
       "new": "\tif true {\n\t\tlines = append(lines, dimStyle"
+    },
+    {
+      "control": "r-to-show-blocked-only-under-r",
+      "clause": "An empty Blocked says `r to show blocked` only while `r` is on; without it, it says `none` (#11)",
+      "file": "internal/tui/board.go",
+      "test": "TestRToShowBlockedOnlyUnderRAndOnlyInBlocked",
+      "old": "\tif readyOnly && col == colBlocked {",
+      "new": "\tif col == colBlocked {"
+    },
+    {
+      "control": "r-to-show-blocked-only-in-blocked",
+      "clause": "Under `r`, only Blocked says `r to show blocked`; the other empty columns keep their own hint (#11)",
+      "file": "internal/tui/board.go",
+      "test": "TestRToShowBlockedOnlyUnderRAndOnlyInBlocked",
+      "old": "\tif readyOnly && col == colBlocked {",
+      "new": "\tif readyOnly {"
+    },
+    {
+      "control": "C-on-the-board-shows-its-notice",
+      "clause": "`C` on the board says `closed always shown on the board` on the footer until the next key (#11)",
+      "file": "internal/tui/tui.go",
+      "test": "TestCOnTheBoardSaysClosedIsAlwaysShownAndLeavesTheListsCAlone",
+      "old": "\t\t\tm.notice = \"closed always shown on the board\"\n",
+      "new": "\t\t\tm.notice = \"\"\n"
+    },
+    {
+      "control": "C-on-the-board-leaves-the-lists-C-alone",
+      "clause": "`C` on the board changes no state, so the list's own `C` is as it was when `B` goes back (#11)",
+      "file": "internal/tui/tui.go",
+      "test": "TestCOnTheBoardSaysClosedIsAlwaysShownAndLeavesTheListsCAlone",
+      "old": "\t\t\tbreak\n\t\t}\n\t\tm.scope.includeClosed = !m.scope.includeClosed",
+      "new": "\t\t}\n\t\tm.scope.includeClosed = !m.scope.includeClosed"
+    },
+    {
+      "control": "a-card-that-leaves-lands-on-the-next-card",
+      "clause": "When the cursor's card leaves the view, the cursor goes to the next card in its column (#11)",
+      "file": "internal/tui/rows.go",
+      "test": "TestWhenTheCursorsCardLeavesItGoesToTheNextCardElseThePrevious",
+      "old": "\tif c.position >= len(rows) {\n",
+      "new": "\tif c.position >= 0 {\n"
+    },
+    {
+      "control": "a-last-card-that-leaves-lands-on-the-previous-card",
+      "clause": "When the cursor's card leaves the view and it was the last in its column, the cursor goes to the previous card (#11)",
+      "file": "internal/tui/rows.go",
+      "test": "TestWhenTheCursorsCardLeavesItGoesToTheNextCardElseThePrevious",
+      "old": "\t\tc.position = len(rows) - 1\n",
+      "new": "\t\tc.position = 0\n"
+    },
+    {
+      "control": "an-emptied-column-hands-the-focus-to-the-nearest",
+      "clause": "When the cursor's card leaves and its column is left empty, the focus goes to the nearest column with a card (#11)",
+      "file": "internal/tui/tui.go",
+      "test": "TestWhenTheCursorsColumnEmptiesItGoesToTheNearestNonEmptyColumn",
+      "old": "\t\t\tm.focus = nearestColumn(m.cards, m.focus)",
+      "new": "\t\t\t_ = nearestColumn(m.cards, m.focus)"
+    },
+    {
+      "control": "the-nearest-column-looks-left-too",
+      "clause": "The nearest column with a card may be to the left: from In progress with Closed empty, it is Ready (#11)",
+      "file": "internal/tui/board.go",
+      "test": "TestWhenTheCursorsColumnEmptiesItGoesToTheNearestNonEmptyColumn",
+      "old": "left >= 0 && len(cards[left]) > 0",
+      "new": "false && len(cards[left]) > 0"
+    },
+    {
+      "control": "an-empty-column-the-reader-chose-keeps-the-focus",
+      "clause": "The focus moves only when a card left: a column the reader tabbed onto while empty keeps the focus across a refresh (#11)",
+      "file": "internal/tui/tui.go",
+      "test": "TestWhenTheCursorsColumnEmptiesItGoesToTheNearestNonEmptyColumn",
+      "old": "if !found && m.cursor.id != \"\" && len(m.cards[m.focus]) == 0 {",
+      "new": "if !found && len(m.cards[m.focus]) == 0 {"
     }
   ]
 }

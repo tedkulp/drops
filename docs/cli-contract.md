@@ -927,8 +927,22 @@ other, and the other headings are dimmed.
 cursor's card on screen; a column the cursor is not in shows from its top. Only
 while a column overflows, its heading adds the cards on screen, counted from 1
 and joined with an en dash: `Closed 300 · 39–41`. **An empty column keeps its
-heading** and says so under it, dimmed: `nothing closed` in Closed, and `none`
-in any other column.
+heading** and says so under it, dimmed: `nothing closed` in Closed, `r to show
+blocked` in Blocked while `r` is on, and `none` in any other column.
+
+**`/` and `r` narrow every column**, with the list's own filter and predicate.
+Under `r`, Blocked goes empty, and so does any In progress card with an
+unfinished blocker. **`C` changes nothing on the board**, since Closed is always
+there: it says `closed always shown on the board` on the footer until the next
+key, and the list's own `C` is left as it was for when `B` goes back. The poll,
+the `stale · R` marker and `R` work as they do in the list, and `R` refreshes
+the board.
+
+**When the cursor's card leaves the view** (tombstoned elsewhere, filtered out,
+or hidden by `r`), the cursor goes to the next card in the same column, else the
+previous card, else the nearest column with a card in it, looking right before
+left at each distance. A column you moved onto while it was already empty keeps
+the focus. A different issue opens in the detail pane at line 0.
 
 **`j` `k` `↓` `↑` `g` `G` `^d` `^u` move within the focused column** and clear
 the follow trail, as they do in the list. **`tab` and `shift+tab` move to the

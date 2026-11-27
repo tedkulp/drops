@@ -92,6 +92,10 @@
 // view is up, so carrying it across is a matter of finding the column that
 // holds the id rather than copying anything.
 //
+// `/` and `r` cut the columns through the same narrow the list uses, so the two
+// views cannot disagree about what `r` means. `C` is the list's alone: Closed
+// is always loaded, so on the board it only says so.
+//
 // # Following
 //
 // `f` opens a picker over the right pane's relations and `enter` retargets the

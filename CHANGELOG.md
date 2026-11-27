@@ -11,6 +11,16 @@ using.
 
 ## [Unreleased]
 
+### Added
+
+- **Narrowings and cursor landing on the board.** `/` and `r` narrow every
+  column, and under `r` an empty Blocked says `r to show blocked`, with blocked
+  In progress cards hidden too. `C` on the board says `closed always shown on
+  the board` and leaves the list's own `C` alone. When the cursor's card leaves
+  the view, the cursor goes to the next card in its column, else the previous
+  one, else the nearest column with a card. See the contract's
+  [The board](docs/cli-contract.md#the-board).
+
 ## 0.3.0 — 2026-09-29
 
 ### Added

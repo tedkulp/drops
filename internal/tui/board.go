@@ -256,17 +256,37 @@ func heading(col column, count, top, fit int, focused bool) string {
 }
 
 // emptyHint is what an empty column says under its heading, so it reads as
-// empty rather than broken.
-func emptyHint(col column) string {
+// empty rather than broken. Under `r` an empty Blocked was emptied by the
+// narrowing rather than by the store, so it says how to get its cards back.
+func emptyHint(col column, readyOnly bool) string {
 	if col == colClosed {
 		return "nothing closed"
+	}
+	if readyOnly && col == colBlocked {
+		return "r to show blocked"
 	}
 	return "none"
 }
 
+// nearestColumn is the closest column to from that holds a card, looking right
+// before left at each distance (the next before the previous, as for a card).
+// It is from itself when every column is empty.
+func nearestColumn(cards [columnCount][]row, from column) column {
+	for distance := 1; distance < columnCount; distance++ {
+		if right := int(from) + distance; right < columnCount && len(cards[right]) > 0 {
+			return column(right)
+		}
+		if left := int(from) - distance; left >= 0 && len(cards[left]) > 0 {
+			return column(left)
+		}
+	}
+	return from
+}
+
 // columnBody renders one column into exactly width × height. selected is the
-// cursor's card, or -1 in a column that is not focused.
-func columnBody(col column, cards []row, selected, width, height int, now time.Time) string {
+// cursor's card, or -1 in a column that is not focused. readyOnly is `r`, which
+// only the empty hint reads.
+func columnBody(col column, cards []row, selected, width, height int, now time.Time, readyOnly bool) string {
 	focused := selected >= 0
 	fit := cardsFit(height)
 	top := cardTop(max(selected, 0), fit)
@@ -279,7 +299,7 @@ func columnBody(col column, cards []row, selected, width, height int, now time.T
 	lines := []string{title}
 
 	if len(cards) == 0 {
-		lines = append(lines, dimStyle.Render(render.Ellipsis(emptyHint(col), width)))
+		lines = append(lines, dimStyle.Render(render.Ellipsis(emptyHint(col, readyOnly), width)))
 	}
 	for index := top; index < len(cards) && index < top+fit; index++ {
 		if index > top {
@@ -322,7 +342,7 @@ func (m *Model) boardBody(width, height int) string {
 		if col == m.focus {
 			selected = m.cursor.position
 		}
-		blocks = append(blocks, strings.Split(columnBody(col, m.cards[col], selected, span, height, now), "\n"))
+		blocks = append(blocks, strings.Split(columnBody(col, m.cards[col], selected, span, height, now, m.readyOnly), "\n"))
 	}
 
 	separator := dimStyle.Render("│")
