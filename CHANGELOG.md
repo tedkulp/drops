@@ -11,6 +11,8 @@ using.
 
 ## [Unreleased]
 
+## 0.4.0 — 2026-12-03
+
 ### Added
 
 - **`m` moves a board card to closed, and out of Closed.** Closing runs the
