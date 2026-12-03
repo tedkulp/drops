@@ -1,5 +1,5 @@
 ---
-name: drops-release
+name: release
 description: Use when cutting a release of drops — running the gate, moving the changelog's Unreleased entries into a dated section, tagging, and pushing so GoReleaser publishes. Covers what the tag triggers and how to verify it landed.
 ---
 

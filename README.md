@@ -126,4 +126,4 @@ them.
 CI runs the same gate on every push and pull request — `.github/workflows/ci.yml`
 calls `just test-all` rather than respelling it — and checks that
 `.goreleaser.yaml` still loads. Pushing a `v*` tag publishes a release;
-`.claude/skills/drops-release/SKILL.md` walks that end to end.
+`.claude/skills/release/SKILL.md` walks that end to end.

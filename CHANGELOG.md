@@ -11,6 +11,12 @@ using.
 
 ## [Unreleased]
 
+### Internal
+
+- **The release skill is now `release`.** It was `drops-release`; the skill is
+  scoped to this repository, so the prefix said nothing. It lives at
+  `.claude/skills/release/SKILL.md`.
+
 ## 0.4.0 — 2026-12-03
 
 ### Added
