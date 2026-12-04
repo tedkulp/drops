@@ -169,6 +169,12 @@ type Model struct {
 	seq      int64
 	observed int64
 
+	// mouseOff is `M` (#15): mouse reporting is ON unless the reader turned
+	// it off for this session, so the zero value is the default and nothing
+	// in New has to remember it. Off gives the terminal its own drag-to-select
+	// back, which mouse reporting takes over.
+	mouseOff bool
+
 	width, height int
 	zoomed        bool
 	help          bool
@@ -704,6 +710,12 @@ func (m *Model) Update(message tea.Msg) (tea.Model, tea.Cmd) {
 		return m, nil
 	case tea.KeyPressMsg:
 		return m, m.key(message)
+	case tea.MouseClickMsg:
+		m.click(tea.Mouse(message))
+		return m, nil
+	case tea.MouseWheelMsg:
+		m.wheel(tea.Mouse(message))
+		return m, nil
 	case editorDoneMsg:
 		m.finishEdit(message)
 		return m, nil
@@ -922,6 +934,14 @@ func (m *Model) key(pressed tea.KeyPressMsg) tea.Cmd {
 		// Moving a card is the board's; the list has no cards.
 		m.openMove()
 
+	// --- the mouse (#15) ---
+	case "M":
+		m.mouseOff = !m.mouseOff
+		m.notice = "mouse on"
+		if m.mouseOff {
+			m.notice = "mouse off: drag selects text, M turns it back on"
+		}
+
 	// --- getting an id out (bvjgn) ---
 	case "y":
 		// Beside `x` because it names the same issue, but NOT part of the
@@ -954,9 +974,9 @@ func (m *Model) key(pressed tea.KeyPressMsg) tea.Cmd {
 
 	// --- the detail pane ---
 	case "J":
-		m.detail.ScrollDown(1)
+		m.scrollDetail(1)
 	case "K":
-		m.detail.ScrollUp(1)
+		m.scrollDetail(-1)
 	case "space":
 		m.detail.PageDown()
 	case "b":
@@ -1036,6 +1056,13 @@ func (m *Model) View() tea.View {
 	view.SetContent(m.frame())
 	view.AltScreen = true
 	view.WindowTitle = "drops"
+	// Requested per frame, which is how bubbletea v2 turns reporting on and
+	// off: there is no program option to hold, so `M` is one field read here.
+	// Cell motion reports clicks and the wheel; motion without a button is
+	// never asked for, because nothing here reacts to hover.
+	if !m.mouseOff {
+		view.MouseMode = tea.MouseModeCellMotion
+	}
 	return view
 }
 
@@ -1283,6 +1310,8 @@ func helpText() string {
 		"  x                   write to the issue on the right: close, reopen,",
 		"                      comment, priority, claim, release",
 		"  y                   copy the right pane's id to the clipboard",
+		"  M                   mouse off, so a drag selects text · and back on",
+		"                      (a click selects, the wheel is j k or J K)",
 		"",
 		"  J K space b         scroll the detail pane vertically",
 		"  h l ← → 0 $         scroll the detail pane horizontally",

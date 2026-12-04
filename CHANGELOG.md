@@ -11,6 +11,17 @@ using.
 
 ## [Unreleased]
 
+### Added
+
+- **The mouse works in `drops tui` (#15).** A left click selects and never
+  acts: it moves the list cursor to a row, focuses a board column and moves to
+  the card clicked, or moves an open picker's highlight — `enter` still
+  confirms. One wheel notch is one key press: `j`/`k` over the list or a
+  column, `J`/`K` over the detail pane, and the picker's `j`/`k` while one is
+  open. Mouse reporting is on by default; **`M`** turns it off for the session
+  so a drag selects text again, and back on. See the contract's navigator
+  section for the clicks that are ignored.
+
 ### Internal
 
 - **The release skill is now `release`.** It was `drops-release`; the skill is

@@ -134,6 +134,24 @@ func window(offset, line, total, height int) int {
 	return max(min(offset, total-height), 0)
 }
 
+// top is the first rendered line a body of this height shows. view draws from
+// it and the mouse's hit test reads it (#15).
+func (p picker) top(height int) int {
+	return window(p.offset, p.lineOf(p.cursor), p.lineCount(), height)
+}
+
+// rowAt is the row drawn on one rendered line, or -1 for the title and the
+// group headers, which no cursor can land on. It is lineOf run backwards, by
+// asking lineOf rather than by a second count of the headers.
+func (p picker) rowAt(line int) int {
+	for index := range p.rows {
+		if p.lineOf(index) == line {
+			return index
+		}
+	}
+	return -1
+}
+
 // view draws the picker into exactly width × height.
 //
 // It re-derives the window from the cursor rather than trusting offset, so a
@@ -158,6 +176,6 @@ func (p picker) view(width, height int) string {
 		}
 		lines = append(lines, text)
 	}
-	top := window(p.offset, p.lineOf(p.cursor), len(lines), height)
+	top := p.top(height)
 	return pad(strings.Join(lines[top:min(top+height, len(lines))], "\n"), width, height)
 }

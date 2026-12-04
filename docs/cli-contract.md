@@ -725,12 +725,29 @@ carries the **full untruncated id**, one glance away.
 | `Backspace` | back one relation; `Esc` drops the whole trail |
 | `x` | write to the right pane's issue: close, reopen, comment, priority, claim, release |
 | `y` | copy the right pane's issue id to the system clipboard |
+| `M` | turn the mouse off for this session, so a drag selects text; again to turn it back on |
 | `J` `K` `space` `b` | scroll the detail pane vertically |
 | `h` `l` `←` `→` `0` `$` | scroll it horizontally, eight columns a step |
 | `w` | soft-wrap the detail pane instead of clipping |
 | `enter` | drop the two columns for the issue text alone, and back |
 | `?` | the keymap. It captures every key while it is up; `?` or `Esc` closes it |
 | `q` `Ctrl-C` | quit |
+
+**The mouse selects and never acts.** It is on by default. A left click on a
+list row moves the cursor there; on a board card it focuses that card's column
+and moves the cursor to the card; anywhere else in a column — its heading, its
+empty hint, the space under its cards — it focuses the column the way `tab`
+does. On an open picker's row it moves the highlight, and `enter` is still what
+confirms: no click, not even a second one, writes anything. Every other click
+is ignored: the detail pane, the borders, the status line and footer, anything
+outside an open picker, everything under `?`, while `/` is taking text, in
+full-width (`enter`) mode, and any button but the left. One wheel notch is one
+key press: `j`/`k` over the list or a column (focusing that column first), `J`/`K`
+over the detail pane and anywhere in full-width mode, and `j`/`k` inside an open
+picker. Sideways notches are ignored. Mouse reporting takes over the terminal's
+own drag-to-select, so `M` turns it off for the session, saying `mouse off: drag
+selects text, M turns it back on`; a second `M` says `mouse on`. Neither
+setting is kept between sessions.
 
 The filter **survives `a` and `C`**, because "filter, then widen the scope to
 see if it exists elsewhere" is the motion `a` exists for. `drops search` is a

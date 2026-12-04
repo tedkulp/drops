@@ -229,6 +229,17 @@ func (measured rowLayout) line(candidate row) string {
 	return lead + " " + title + mark
 }
 
+// listTop is the first row the list draws: scrolled so the selected row is on
+// screen, and never past the end. listBody draws from it and the mouse's hit
+// test reads it, so a click lands on the row that is drawn there (#15).
+func listTop(selected, height, count int) int {
+	top := 0
+	if selected >= height {
+		top = selected - height + 1
+	}
+	return max(0, min(top, count-height))
+}
+
 // listBody renders the visible window of rows into exactly height lines,
 // scrolled so the cursor is on screen.
 func listBody(rows []row, selected, width, height int, showProject bool, empty string) string {
@@ -236,12 +247,7 @@ func listBody(rows []row, selected, width, height int, showProject bool, empty s
 		return pad(dimStyle.Render(render.Ellipsis(empty, width)), width, height)
 	}
 	measured := measureRows(rows, showProject, width)
-
-	top := 0
-	if selected >= height {
-		top = selected - height + 1
-	}
-	top = max(0, min(top, len(rows)-height))
+	top := listTop(selected, height, len(rows))
 
 	lines := make([]string, 0, height)
 	for index := top; index < len(rows) && len(lines) < height; index++ {

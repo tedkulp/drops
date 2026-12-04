@@ -1,5 +1,5 @@
 {
-  "note": "Live controls for internal/tui, the two-pane navigator. Golden frames are regression cover, not controls: a frame test fails on any byte diff and therefore proves nothing about a specific clause, which is this repository's dominant defect class wearing a costume. These sit on the load-bearing branches qy3de.11, qy3de.6 and qy3de.7 name — the cursor's id-tracking, the filter predicate, the truncation rule, the row set's status filter, the picker's row/line coordinate conversion, the direction of every relation heading, the modal's row-applicability logic, the editor's two refusals, the reopen prompt and the warning sink — split by branch where one clause is too coarse to mutate in one place. Seeded by qy3de.11; the follow half added by qy3de.12; the write set by qy3de.13; the poll, the stale marker and the redraw/retarget split by qy3de.14; esc's layer ordering by m3z5y. tc2x5 re-cut the redraw/retarget pair onto the two facts the pane can read — which issue is on screen, and the width it was rendered into — instead of the intent the caller passed, and split them three ways so each clause has a mutant the other two tests stay green for. g7b23 added `r`, the ready-only narrowing, and moved refresh to `R`: its controls sit on the predicate itself, on both directions of the toggle, and on each of the two paths that re-derive the visible row set — applyFilter and refresh — because a golden frame would pass whichever rows those returned. bvjgn added `y`: one control on the expression that chooses the id, because a test asserting only that some clipboard command came back passes with the cursor row's id in place of the pane's, one on the refusal an empty row set gets, and one on the LINE it reports through, because m.message would relayout both panes for a keystroke that wrote nothing and a test reading the footer alone would not notice. #14 added the board: one control per column-derivation branch, on Closed taking core's order rather than the list's, on `B` carrying the cursor's column, on `tab`'s landing row and wrap, on the column count and both scroll directions, on the age source per column, on each optional part of a card's third line, and on the heading marker both as text and as the focused column only. #8 added long and empty columns: controls on the column scrolling to the cursor's card and by one card rather than a page, on the range appearing only on overflow and counting from one, and on the empty hint — `nothing closed` in Closed alone, `none` everywhere else, and only under an empty column. #9 added `unblocks N`: one control on it appearing only when N > 0, and one on the count being core's from the refresh's blocker graph. That the graph is read once per refresh is a cost, checked by BenchmarkBoardRefresh and deliberately not catalogued. #10 added labels: controls on `#label` appearing only when the issue has live labels, on it coming last on line 3, and on both the live and the closed rows taking their labels from the refresh's one live-labels read. #11 added the board's narrowings and cursor landing: controls on `r to show blocked` appearing only under `r` and only in Blocked, on `C`'s notice and on `C` leaving the list's own setting alone, and on the cursor landing on the next card, else the previous one, else the nearest column with a card, looking both ways and only when a card left. The `r` predicate, the poll and the stale marker are the list's and get board-path tests but no second control.",
+  "note": "Live controls for internal/tui, the two-pane navigator. Golden frames are regression cover, not controls: a frame test fails on any byte diff and therefore proves nothing about a specific clause, which is this repository's dominant defect class wearing a costume. These sit on the load-bearing branches qy3de.11, qy3de.6 and qy3de.7 name — the cursor's id-tracking, the filter predicate, the truncation rule, the row set's status filter, the picker's row/line coordinate conversion, the direction of every relation heading, the modal's row-applicability logic, the editor's two refusals, the reopen prompt and the warning sink — split by branch where one clause is too coarse to mutate in one place. Seeded by qy3de.11; the follow half added by qy3de.12; the write set by qy3de.13; the poll, the stale marker and the redraw/retarget split by qy3de.14; esc's layer ordering by m3z5y. tc2x5 re-cut the redraw/retarget pair onto the two facts the pane can read — which issue is on screen, and the width it was rendered into — instead of the intent the caller passed, and split them three ways so each clause has a mutant the other two tests stay green for. g7b23 added `r`, the ready-only narrowing, and moved refresh to `R`: its controls sit on the predicate itself, on both directions of the toggle, and on each of the two paths that re-derive the visible row set — applyFilter and refresh — because a golden frame would pass whichever rows those returned. bvjgn added `y`: one control on the expression that chooses the id, because a test asserting only that some clipboard command came back passes with the cursor row's id in place of the pane's, one on the refusal an empty row set gets, and one on the LINE it reports through, because m.message would relayout both panes for a keystroke that wrote nothing and a test reading the footer alone would not notice. #14 added the board: one control per column-derivation branch, on Closed taking core's order rather than the list's, on `B` carrying the cursor's column, on `tab`'s landing row and wrap, on the column count and both scroll directions, on the age source per column, on each optional part of a card's third line, and on the heading marker both as text and as the focused column only. #8 added long and empty columns: controls on the column scrolling to the cursor's card and by one card rather than a page, on the range appearing only on overflow and counting from one, and on the empty hint — `nothing closed` in Closed alone, `none` everywhere else, and only under an empty column. #9 added `unblocks N`: one control on it appearing only when N > 0, and one on the count being core's from the refresh's blocker graph. That the graph is read once per refresh is a cost, checked by BenchmarkBoardRefresh and deliberately not catalogued. #10 added labels: controls on `#label` appearing only when the issue has live labels, on it coming last on line 3, and on both the live and the closed rows taking their labels from the refresh's one live-labels read. #11 added the board's narrowings and cursor landing: controls on `r to show blocked` appearing only under `r` and only in Blocked, on `C`'s notice and on `C` leaving the list's own setting alone, and on the cursor landing on the next card, else the previous one, else the nearest column with a card, looking both ways and only when a card left. The `r` predicate, the poll and the stale marker are the list's and get board-path tests but no second control. #15 added the mouse: controls on mouse mode's default and `M`'s toggle and notice; on every comparison the hit test makes — the list's window and its right edge, the pane separator, the borders above and below the body, each column's span and the `│` after it, the card window, the line between cards, the space under the cards that fit and under the last card, the picker's window, its line-to-row mapping and the depth line above it; on each ignored click's guard; and on each wheel route — the list, another column focused first, the detail pane, full-width anywhere, the picker, and sideways ignored.",
   "controls": [
     {
       "control": "the-cursor-tracks-an-id",
@@ -1224,6 +1224,342 @@
       "test": "TestBackingOutOfAMoveWritesNothingAndLeavesTheCursor",
       "old": "text := strings.TrimSpace(string(raw))",
       "new": "text := string(raw)"
+    },
+    {
+      "control": "mouse-reporting-is-on-by-default",
+      "clause": "Mouse reporting is on by default: a new pane's frame requests cell-motion mouse mode (#15)",
+      "file": "internal/tui/tui.go",
+      "test": "TestMTogglesMouseReportingAndSaysSo",
+      "old": "\tif !m.mouseOff {\n\t\tview.MouseMode",
+      "new": "\tif m.mouseOff {\n\t\tview.MouseMode"
+    },
+    {
+      "control": "M-toggles-mouse-reporting",
+      "clause": "`M` switches mouse reporting for the session, off and back on (#15)",
+      "file": "internal/tui/tui.go",
+      "test": "TestMTogglesMouseReportingAndSaysSo",
+      "old": "\t\tm.mouseOff = !m.mouseOff\n",
+      "new": "\t\tm.mouseOff = true\n"
+    },
+    {
+      "control": "M-off-says-how-to-select-text",
+      "clause": "Turning the mouse off says `mouse off: drag selects text, M turns it back on`, and turning it on says `mouse on` (#15)",
+      "file": "internal/tui/tui.go",
+      "test": "TestMTogglesMouseReportingAndSaysSo",
+      "old": "\t\tif m.mouseOff {\n\t\t\tm.notice = \"mouse off",
+      "new": "\t\tif false {\n\t\t\tm.notice = \"mouse off"
+    },
+    {
+      "control": "a-list-click-selects-the-row",
+      "clause": "A click on a list row moves the cursor to that row's issue and the detail pane follows (#15)",
+      "file": "internal/tui/mouse.go",
+      "test": "TestAClickOnAListRowSelectsItsIssue",
+      "old": "\t\t\tm.fail(m.selectRow(at.index))",
+      "new": "\t\t\tm.fail(m.selectRow(0))"
+    },
+    {
+      "control": "a-list-click-reads-the-scrolled-window",
+      "clause": "A click on a scrolled list maps to the row drawn there, from the window the list is drawn with (#15)",
+      "file": "internal/tui/mouse.go",
+      "test": "TestAClickOnAScrolledListSelectsTheRowDrawnThere",
+      "old": "index := listTop(m.cursor.position, geo.rows, len(m.rows)) + line",
+      "new": "index := line"
+    },
+    {
+      "control": "the-list-ends-at-its-last-content-cell",
+      "clause": "The whole width of a list row's line is that row, up to the pane's last content cell (#15)",
+      "file": "internal/tui/mouse.go",
+      "test": "TestAClickOnAListRowSelectsItsIssue",
+      "old": "} else if x >= 1 && x <= geo.listWidth {",
+      "new": "} else if x >= 1 && x < geo.listWidth {"
+    },
+    {
+      "control": "the-pane-separator-is-not-the-list",
+      "clause": "A click on the border between the panes is ignored (#15)",
+      "file": "internal/tui/mouse.go",
+      "test": "TestIgnoredClicksChangeNothing",
+      "old": "} else if x >= 1 && x <= geo.listWidth {",
+      "new": "} else if x >= 1 && x <= geo.listWidth+1 {"
+    },
+    {
+      "control": "blank-list-space-is-ignored",
+      "clause": "A click on the list's blank space under the last row is ignored (#15)",
+      "file": "internal/tui/mouse.go",
+      "test": "TestIgnoredClicksChangeNothing",
+      "old": "\t\tif index >= len(m.rows) {",
+      "new": "\t\tif false {"
+    },
+    {
+      "control": "a-click-above-the-body-is-ignored",
+      "clause": "A click on the border above the board's columns is ignored (#15)",
+      "file": "internal/tui/mouse.go",
+      "test": "TestAClickOnTheBoardsLinesIsIgnored",
+      "old": "\tif line < 0 || line >= geo.rows {",
+      "new": "\tif line >= geo.rows {"
+    },
+    {
+      "control": "a-click-below-the-body-is-ignored",
+      "clause": "A click on the border below the board's columns is ignored (#15)",
+      "file": "internal/tui/mouse.go",
+      "test": "TestAClickOnTheBoardsLinesIsIgnored",
+      "old": "\tif line < 0 || line >= geo.rows {",
+      "new": "\tif line < 0 {"
+    },
+    {
+      "control": "a-column-separator-is-in-no-column",
+      "clause": "A click on the `│` between two board columns is ignored (#15)",
+      "file": "internal/tui/mouse.go",
+      "test": "TestAClickOnTheBoardsLinesIsIgnored",
+      "old": "\t\tif x < start {\n\t\t\treturn miss",
+      "new": "\t\tif false {\n\t\t\treturn miss"
+    },
+    {
+      "control": "a-column-ends-before-its-separator",
+      "clause": "A column's cells end where its span does, so the `│` after it is not the column (#15)",
+      "file": "internal/tui/mouse.go",
+      "test": "TestAClickOnTheBoardsLinesIsIgnored",
+      "old": "\t\tif x < start+span {",
+      "new": "\t\tif x <= start+span {"
+    },
+    {
+      "control": "a-card-click-focuses-its-column",
+      "clause": "A click on a card in another column focuses that column and moves the cursor to the card (#15)",
+      "file": "internal/tui/mouse.go",
+      "test": "TestAClickOnAnyLineOfACardSelectsItAndFocusesItsColumn",
+      "old": "\t\tm.focus = at.col\n",
+      "new": "\n"
+    },
+    {
+      "control": "a-card-click-reads-the-scrolled-column",
+      "clause": "A click on a card in a scrolled column maps to the card drawn there, from columnBody's window (#15)",
+      "file": "internal/tui/mouse.go",
+      "test": "TestAClickFindsTheCardInAScrolledOrPagedColumn",
+      "old": "\ttop := cardTop(max(m.selectedIn(col), 0), fit)",
+      "new": "\ttop := 0"
+    },
+    {
+      "control": "the-line-between-cards-is-no-card",
+      "clause": "A click on the blank line between two cards selects neither (#15)",
+      "file": "internal/tui/mouse.go",
+      "test": "TestAClickOffTheFocusedColumnsCardsLeavesTheCursor",
+      "old": "\tif within == cardLines ||",
+      "new": "\tif within == -1 ||"
+    },
+    {
+      "control": "a-card-that-does-not-fit-is-not-drawn-to-click",
+      "clause": "A click under the cards that fit selects no card, even when the column has more off screen (#15)",
+      "file": "internal/tui/mouse.go",
+      "test": "TestAClickOffTheFocusedColumnsCardsLeavesTheCursor",
+      "old": "\tif within == cardLines || slot >= fit || top+slot",
+      "new": "\tif within == cardLines || top+slot"
+    },
+    {
+      "control": "space-under-the-last-card-is-no-card",
+      "clause": "A click under a column's last card focuses the column by `tab`'s rule rather than selecting a card (#15)",
+      "file": "internal/tui/mouse.go",
+      "test": "TestAClickOffTheCardsFocusesTheColumn",
+      "old": "|| top+slot >= len(m.cards[col]) {",
+      "new": " {"
+    },
+    {
+      "control": "a-click-off-the-cards-focuses-the-column",
+      "clause": "A click on a column's heading, hint or blank space focuses that column, and an empty one keeps the focus across a refresh (#15)",
+      "file": "internal/tui/mouse.go",
+      "test": "TestAClickOffTheCardsFocusesTheColumn",
+      "old": "\t\t\tm.fail(m.focusColumn(at.col))\n",
+      "new": "\t\t\tm.fail(nil)\n"
+    },
+    {
+      "control": "focusing-the-focused-column-changes-nothing",
+      "clause": "A click off the cards of the column already focused leaves the cursor where it was (#15)",
+      "file": "internal/tui/board.go",
+      "test": "TestAClickOffTheFocusedColumnsCardsLeavesTheCursor",
+      "old": "\tif target == m.focus {\n\t\treturn nil",
+      "new": "\tif false {\n\t\treturn nil"
+    },
+    {
+      "control": "a-picker-click-moves-the-highlight",
+      "clause": "A click on a picker row moves the highlight to it (#15)",
+      "file": "internal/tui/mouse.go",
+      "test": "TestAClickOnAPickerRowHighlightsAndNeverConfirms",
+      "old": "\t\t\tm.moveModal(at.index-m.modal.selected(), m.detailRows(m.geo()))\n",
+      "new": "\t\t\tm.moveModal(1, m.detailRows(m.geo()))\n"
+    },
+    {
+      "control": "a-picker-click-never-confirms",
+      "clause": "A click on a picker row, even a second one on the highlighted row, writes nothing; `enter` confirms (#15)",
+      "file": "internal/tui/mouse.go",
+      "test": "TestAClickOnAPickerRowHighlightsAndNeverConfirms",
+      "old": "\t\t\tm.moveModal(at.index-m.modal.selected(), m.detailRows(m.geo()))\n",
+      "new": "\t\t\tm.moveModal(at.index-m.modal.selected(), m.detailRows(m.geo()))\n\t\t\tm.pick()\n"
+    },
+    {
+      "control": "a-picker-title-is-no-row",
+      "clause": "A click on a picker's title or group header moves nothing (#15)",
+      "file": "internal/tui/mouse.go",
+      "test": "TestAClickOnAPickerRowHighlightsAndNeverConfirms",
+      "old": "\t\tif at.target == targetModal && at.index >= 0 {",
+      "new": "\t\tif at.target == targetModal {"
+    },
+    {
+      "control": "a-click-outside-a-modal-is-ignored",
+      "clause": "A click outside an open picker leaves it open and unchanged (#15)",
+      "file": "internal/tui/mouse.go",
+      "test": "TestIgnoredClicksChangeNothing",
+      "old": "\t\tif at.target == targetModal && at.index >= 0 {",
+      "new": "\t\tif at.index >= 0 {"
+    },
+    {
+      "control": "a-picker-row-is-found-by-its-line",
+      "clause": "A picker click maps a rendered line back to its row through lineOf, so the title and headers shift it (#15)",
+      "file": "internal/tui/picker.go",
+      "test": "TestAClickOnAPickerRowHighlightsAndNeverConfirms",
+      "old": "\t\tif p.lineOf(index) == line {",
+      "new": "\t\tif index == line {"
+    },
+    {
+      "control": "a-picker-click-reads-the-scrolled-window",
+      "clause": "A click on a scrolled picker maps to the row drawn there, from the window the picker is drawn with (#15)",
+      "file": "internal/tui/mouse.go",
+      "test": "TestAClickOnAScrolledPickerSelectsTheRowDrawnThere",
+      "old": "m.modal.rowAt(m.modal.top(m.detailRows(geo)) + body)",
+      "new": "m.modal.rowAt(body)"
+    },
+    {
+      "control": "a-picker-under-a-trail-counts-the-depth-line",
+      "clause": "Under a follow trail the depth line sits above the picker, so a click maps one line further down (#15)",
+      "file": "internal/tui/mouse.go",
+      "test": "TestAClickOnAPickerUnderATrailCountsTheDepthLine",
+      "old": "\tbody := line - (geo.rows - m.detailRows(geo))",
+      "new": "\tbody := line"
+    },
+    {
+      "control": "the-mouse-off-ignores-clicks",
+      "clause": "While the mouse is off, a click changes nothing (#15)",
+      "file": "internal/tui/mouse.go",
+      "test": "TestIgnoredClicksChangeNothing",
+      "old": "\treturn !m.mouseOff && m.ask == nil",
+      "new": "\treturn m.ask == nil"
+    },
+    {
+      "control": "the-y-n-line-ignores-clicks",
+      "clause": "While the y/n line waits on a key, a click changes nothing (#15)",
+      "file": "internal/tui/mouse.go",
+      "test": "TestIgnoredClicksChangeNothing",
+      "old": "&& m.ask == nil &&",
+      "new": "&&"
+    },
+    {
+      "control": "the-help-ignores-clicks",
+      "clause": "While `?` is up, a click changes nothing (#15)",
+      "file": "internal/tui/mouse.go",
+      "test": "TestIgnoredClicksChangeNothing",
+      "old": "&& !m.help &&",
+      "new": "&&"
+    },
+    {
+      "control": "typing-a-filter-ignores-clicks",
+      "clause": "While `/` is taking text, a click changes nothing (#15)",
+      "file": "internal/tui/mouse.go",
+      "test": "TestIgnoredClicksChangeNothing",
+      "old": "\treturn !m.mouseOff && m.ask == nil && !m.help && !m.typing",
+      "new": "\treturn !m.mouseOff && m.ask == nil && !m.help"
+    },
+    {
+      "control": "full-width-ignores-clicks",
+      "clause": "In full-width mode a click changes nothing, an open picker's rows included (#15)",
+      "file": "internal/tui/mouse.go",
+      "test": "TestIgnoredClicksChangeNothing",
+      "old": "\tif !m.heedsMouse() || m.zoomed || event.Button",
+      "new": "\tif !m.heedsMouse() || event.Button"
+    },
+    {
+      "control": "only-the-left-button-clicks",
+      "clause": "Any button but the left changes nothing (#15)",
+      "file": "internal/tui/mouse.go",
+      "test": "TestIgnoredClicksChangeNothing",
+      "old": "|| event.Button != tea.MouseLeft {",
+      "new": " {"
+    },
+    {
+      "control": "the-wheel-down-is-j",
+      "clause": "A wheel notch down over the list is `j`, and up is `k` (#15)",
+      "file": "internal/tui/mouse.go",
+      "test": "TestAWheelNotchIsOneKeyPress",
+      "old": "\tcase tea.MouseWheelDown:\n\t\tstep = 1",
+      "new": "\tcase tea.MouseWheelDown:\n\t\tstep = -1"
+    },
+    {
+      "control": "the-wheel-moves-the-list",
+      "clause": "A wheel notch over the list moves the cursor one row (#15)",
+      "file": "internal/tui/mouse.go",
+      "test": "TestAWheelNotchIsOneKeyPress",
+      "old": "\tcase targetList:\n\t\tm.fail(m.selectRow(m.cursor.position + step))",
+      "new": "\tcase targetList:\n\t\tm.fail(m.selectRow(m.cursor.position))"
+    },
+    {
+      "control": "sideways-wheel-is-ignored",
+      "clause": "A sideways wheel notch changes nothing, over a column that is not focused included (#15)",
+      "file": "internal/tui/mouse.go",
+      "test": "TestAWheelNotchOverAnotherColumnFocusesItFirst",
+      "old": "\tdefault:\n\t\treturn\n\t}\n\tat := m.hitAt",
+      "new": "\tdefault:\n\t}\n\tat := m.hitAt"
+    },
+    {
+      "control": "the-wheel-focuses-another-column-first",
+      "clause": "A wheel notch over a column that is not focused focuses it first, then moves like `j`/`k` there (#15)",
+      "file": "internal/tui/mouse.go",
+      "test": "TestAWheelNotchOverAnotherColumnFocusesItFirst",
+      "old": "\t\tif at.col != m.focus {",
+      "new": "\t\tif false {"
+    },
+    {
+      "control": "the-wheel-scrolls-the-detail-pane",
+      "clause": "A wheel notch over the detail pane scrolls it like `J`/`K` (#15)",
+      "file": "internal/tui/mouse.go",
+      "test": "TestAWheelNotchIsOneKeyPress",
+      "old": "\tcase targetDetail:\n\t\tm.scrollDetail(step)",
+      "new": "\tcase targetDetail:"
+    },
+    {
+      "control": "the-wheel-up-scrolls-up",
+      "clause": "A wheel notch up over the detail pane scrolls it up a line, as `K` does (#15)",
+      "file": "internal/tui/mouse.go",
+      "test": "TestAWheelNotchIsOneKeyPress",
+      "old": "\tm.detail.ScrollUp(-step)",
+      "new": "\tm.detail.ScrollUp(step)"
+    },
+    {
+      "control": "full-width-wheel-scrolls-anywhere",
+      "clause": "In full-width mode a wheel notch anywhere, the footer included, scrolls the issue text (#15)",
+      "file": "internal/tui/mouse.go",
+      "test": "TestAWheelNotchIsOneKeyPress",
+      "old": "\tif m.zoomed {\n\t\tm.scrollDetail(step)",
+      "new": "\tif false {\n\t\tm.scrollDetail(step)"
+    },
+    {
+      "control": "the-wheel-over-a-picker-moves-it-and-nothing-else",
+      "clause": "A wheel notch over an open picker moves its highlight, and one outside it changes nothing (#15)",
+      "file": "internal/tui/mouse.go",
+      "test": "TestAWheelNotchOverAPickerMovesItsHighlight",
+      "old": "\t\tif at.target == targetModal {\n\t\t\tm.moveModal(step",
+      "new": "\t\tif true {\n\t\t\tm.moveModal(step"
+    },
+    {
+      "control": "the-keymap-lists-M",
+      "clause": "The `?` keymap lists `M` (#15)",
+      "file": "internal/tui/tui.go",
+      "test": "TestTheKeymapListsM",
+      "old": "\t\t\"  M                   mouse off, so a drag selects text · and back on\",\n",
+      "new": ""
+    },
+    {
+      "control": "a-cut-card-can-be-clicked",
+      "clause": "A card cut off at the bottom of a column, which the board draws only when the column is shorter than one card, can be clicked (#15)",
+      "file": "internal/tui/board.go",
+      "test": "TestAClickOnACutCardSelectsIt",
+      "old": "func cardsFit(rows int) int { return max(rows/(cardLines+1), 1) }",
+      "new": "func cardsFit(rows int) int { return rows / (cardLines + 1) }"
     }
   ]
 }

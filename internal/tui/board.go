@@ -118,9 +118,21 @@ func cardTop(selected, fit int) int { return max(0, selected-fit+1) }
 // four, and land on the card at the same row position on screen, or the last
 // card above it. The cursor moved, so the follow trail goes with it.
 func (m *Model) switchColumn(step int) error {
+	return m.focusColumn(column((int(m.focus) + step + columnCount) % columnCount))
+}
+
+// focusColumn moves the focus to one column by `tab`'s landing rule. It is
+// also a click on a column anywhere but a card (#15), which makes that a
+// column the reader chose in the same sense `tab` does: an empty column
+// focused this way holds no card, so place keeps the focus there on refresh.
+// Focusing the column already focused changes nothing, cursor included.
+func (m *Model) focusColumn(target column) error {
+	if target == m.focus {
+		return nil
+	}
 	fit := cardsFit(m.geo().rows)
 	offset := m.cursor.position - cardTop(m.cursor.position, fit)
-	m.focus = column((int(m.focus) + step + columnCount) % columnCount)
+	m.focus = target
 	m.pageBoard()
 	m.clearFollow()
 	m.cursor.move(m.current(), offset)
@@ -328,23 +340,34 @@ func columnBody(col column, cards []row, selected, width, height int, now time.T
 	return pad(strings.Join(lines, "\n"), width, height)
 }
 
+// columnSpans is the width of each column on screen, left to right, for a
+// board this wide. Every column but the last is the same width and the last
+// takes what integer division left; one `│` sits between each pair. boardBody
+// draws from it and the mouse's hit test reads it (#15), so the click map and
+// the drawing cannot disagree about where a column ends.
+func columnSpans(width int) []int {
+	shown := shownColumns(width)
+	columnWidth := max((width-(shown-1))/shown, 1)
+	spans := make([]int, shown)
+	for slot := range spans {
+		spans[slot] = columnWidth
+	}
+	spans[shown-1] = max(width-(shown-1)-(shown-1)*columnWidth, 1)
+	return spans
+}
+
 // boardBody is the columns on screen, side by side with a dim `│` between,
 // exactly width × height. The last column takes what integer division left.
 //
 // The columns start at m.first, which pageBoard keeps current on every focus
 // change and resize, so drawing reads it rather than moving it.
 func (m *Model) boardBody(width, height int) string {
-	shown := shownColumns(width)
-	columnWidth := max((width-(shown-1))/shown, 1)
+	spans := columnSpans(width)
 	now := m.now()
 
-	blocks := make([][]string, 0, shown)
-	for index := m.first; index < m.first+shown; index++ {
-		col := column(index)
-		span := columnWidth
-		if index == m.first+shown-1 {
-			span = max(width-(shown-1)-(shown-1)*columnWidth, 1)
-		}
+	blocks := make([][]string, 0, len(spans))
+	for slot, span := range spans {
+		col := column(m.first + slot)
 		selected := -1
 		if col == m.focus {
 			selected = m.cursor.position
