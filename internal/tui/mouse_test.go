@@ -294,6 +294,13 @@ func TestAClickOffTheFocusedColumnsCardsLeavesTheCursor(t *testing.T) {
 		}
 	}
 	press(t, pane, "G")
+	// A follow trail is up, so "changes nothing" covers the trail too: a
+	// column focused again is not the cursor moving, and must not clear it.
+	press(t, pane, "f")
+	pressNamed(t, pane, tea.KeyEnter)
+	if len(pane.stack) != 1 {
+		t.Fatalf("f then enter left a trail %d deep, want 1", len(pane.stack))
+	}
 	x, y := locate(t, pane, "Ready 3", 0)
 	unchanged("the focused column's heading", x, y)
 	// The blank line between the two cards on screen, r2 and r1.

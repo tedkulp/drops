@@ -734,7 +734,9 @@ carries the **full untruncated id**, one glance away.
 | `q` `Ctrl-C` | quit |
 
 **The mouse selects and never acts.** It is on by default. A left click on a
-list row moves the cursor there; on a board card it focuses that card's column
+list row moves the cursor there, and the row stays on the line it was drawn on:
+the list keeps its scroll position and moves it only when the cursor would
+leave the window; on a board card it focuses that card's column
 and moves the cursor to the card; anywhere else in a column — its heading, its
 empty hint, the space under its cards — it focuses the column the way `tab`
 does. On an open picker's row it moves the highlight, and `enter` is still what
@@ -946,7 +948,11 @@ Each column's heading is `<name> <count>`. `▸ ` marks the focused column and n
 other, and the other headings are dimmed.
 
 **A column longer than the screen scrolls one card at a time**, keeping the
-cursor's card on screen; a column the cursor is not in shows from its top. Only
+cursor's card on screen. Like the list, it keeps its scroll position and moves
+it only when the cursor's card would leave the window, so a clicked card stays
+on the line it was drawn on; a column the cursor is not in keeps the position it
+was left with, pulled back only when it shrinks so no blank space shows while
+there are cards above. Only
 while a column overflows, its heading adds the cards on screen, counted from 1
 and joined with an en dash: `Closed 300 · 39–41`. **An empty column keeps its
 heading** and says so under it, dimmed: `nothing closed` in Closed, `r to show
@@ -969,7 +975,7 @@ the focus. A different issue opens in the detail pane at line 0.
 **`j` `k` `↓` `↑` `g` `G` `^d` `^u` move within the focused column** and clear
 the follow trail, as they do in the list. **`tab` and `shift+tab` move to the
 next and previous column**, wrapping round all four, and land on the card at the
-same row position on screen, or the last card above it.
+same row position on screen in that column's window, or the last card above it.
 
 **The board pages its columns sideways rather than squeezing them.** The detail
 pane takes 40% of the frame, never under 38 columns, and the board gets the

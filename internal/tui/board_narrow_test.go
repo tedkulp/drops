@@ -112,7 +112,7 @@ func TestRToShowBlockedOnlyUnderRAndOnlyInBlocked(t *testing.T) {
 		{colInProgress, true, "none"},
 		{colClosed, true, "nothing closed"},
 	} {
-		lines := strings.Split(columnBody(testcase.col, nil, -1, 28, 8, now, testcase.readyOnly), "\n")
+		lines := strings.Split(columnBody(testcase.col, nil, -1, 0, 28, 8, now, testcase.readyOnly), "\n")
 		want := fmt.Sprintf("%-28s", testcase.hint)
 		if got := plain(lines[1]); got != want {
 			t.Fatalf("%s, r %v: hint = %q, want %q", columnNames[testcase.col], testcase.readyOnly, got, want)
