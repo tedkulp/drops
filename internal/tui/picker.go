@@ -116,22 +116,15 @@ func (p *picker) scroll(height int) {
 	p.offset = window(p.offset, p.lineOf(p.cursor), p.lineCount(), height)
 }
 
-// window is the MINIMAL scroll that keeps one line inside a height-line body.
-//
-// Minimal rather than the left pane's cursor-to-the-bottom rule: a picker is
-// walked in both directions over a handful of rows, and a window that jumps
-// every time you move back up loses the group you were reading.
+// window is the viewport rule every scrolled pane shares, windowTop (#16),
+// counted in rendered lines rather than rows: offset is the first line last
+// shown, line the cursor's rendered line and total how many lines there are.
+// The picker's one difference is that a body with no room shows from the top.
 func window(offset, line, total, height int) int {
 	if height < 1 {
 		return 0
 	}
-	if line < offset {
-		offset = line
-	}
-	if line >= offset+height {
-		offset = line - height + 1
-	}
-	return max(min(offset, total-height), 0)
+	return windowTop(offset, line, height, total)
 }
 
 // top is the first rendered line a body of this height shows. view draws from
