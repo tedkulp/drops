@@ -11,6 +11,8 @@ using.
 
 ## [Unreleased]
 
+## 0.5.0 — 2026-12-07
+
 ### Added
 
 - **The mouse works in `drops tui` (#15).** A left click selects and never
@@ -39,6 +41,11 @@ using.
 - **The release skill is now `release`.** It was `drops-release`; the skill is
   scoped to this repository, so the prefix said nothing. It lives at
   `.claude/skills/release/SKILL.md`.
+- **The picker's scroll window is the shared viewport rule (#18).** The
+  picker's `window` now calls `windowTop`, the rule the list and board columns
+  use, rather than repeating it; behaviour is unchanged. The mutation control
+  `the-drawn-window-counts-lines-and-not-rows`, which had stopped matching its
+  code after #15, points at `picker.top` again and goes red.
 
 ## 0.4.0 — 2026-12-03
 
