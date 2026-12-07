@@ -136,7 +136,10 @@ func TestJAndKKeepTheListCursorOnScreenAtBothEnds(t *testing.T) {
 	fixture := newFixture(t)
 	numbered(fixture, "iss", 20, 2)
 	pane := fixture.model(120, 12)
-	height, count := pane.geo().rows, len(pane.rows)
+	height, count := 9, len(pane.rows)
+	if rows := pane.geo().rows; rows != height {
+		t.Fatalf("the list holds %d rows, want %d for this test to scroll", rows, height)
+	}
 
 	line := func() int {
 		_, y := leftCell(t, pane, pane.rows[pane.cursor.position].title)
@@ -169,7 +172,10 @@ func TestCardMovesKeepTheCursorsCardOnScreenAtBothEnds(t *testing.T) {
 	fixture := newFixture(t)
 	numbered(fixture, "card", 10, 2)
 	pane := onBoard(t, fixture, 200, 20)
-	fit, count := cardsFit(pane.geo().rows), 10
+	fit, count := 4, 10
+	if got := cardsFit(pane.geo().rows); got != fit {
+		t.Fatalf("a column fits %d cards, want %d for this test to scroll", got, fit)
+	}
 
 	shows := func(top int) {
 		t.Helper()
@@ -308,7 +314,10 @@ func TestTheWheelKeepsTheCursorOnScreen(t *testing.T) {
 	fixture := newFixture(t)
 	numbered(fixture, "iss", 20, 2)
 	pane := fixture.model(120, 12)
-	height := pane.geo().rows
+	height := 9
+	if rows := pane.geo().rows; rows != height {
+		t.Fatalf("the list holds %d rows, want %d for this test to scroll", rows, height)
+	}
 
 	for step := 1; step < len(pane.rows); step++ {
 		wheel(t, pane, 2, 1, tea.MouseWheelDown)
@@ -316,5 +325,24 @@ func TestTheWheelKeepsTheCursorOnScreen(t *testing.T) {
 		if want := min(step, height-1) + 1; y != want {
 			t.Fatalf("notch %d: the cursor is on screen line %d, want %d", step, y, want)
 		}
+	}
+}
+
+// The same over a board column: each notch moves the cursor a card, and the
+// column's heading range follows it a card at a time at the bottom.
+func TestTheWheelKeepsTheCursorsCardOnScreen(t *testing.T) {
+	fixture := newFixture(t)
+	numbered(fixture, "card", 10, 2)
+	pane := onBoard(t, fixture, 200, 20)
+	fit := 4
+	if got := cardsFit(pane.geo().rows); got != fit {
+		t.Fatalf("a column fits %d cards, want %d for this test to scroll", got, fit)
+	}
+	x, y := leftCell(t, pane, "Ready 10")
+	for step := 1; step < 10; step++ {
+		wheel(t, pane, x, y, tea.MouseWheelDown)
+		top := max(0, step-fit+1)
+		leftCell(t, pane, fmt.Sprintf("▸ Ready 10 · %d–%d", top+1, top+fit))
+		leftCell(t, pane, pane.cards[colReady][pane.cursor.position].title)
 	}
 }

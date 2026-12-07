@@ -29,10 +29,11 @@ var miss = hit{target: targetNone, index: -1}
 // hitAt maps a cell to what the current frame draws there (#15).
 //
 // It reads the SAME geometry the frame is composed from — geo, the stored
-// list and card windows (#16), columnSpans and the picker's own window — rather than a second
-// description of the layout, so the click map and the drawing cannot drift
-// apart. The panes are boxes: the top border is line 0, the content starts a
-// cell in, and the detail pane's box starts where the left pane's ends.
+// list and card windows (#16), columnSpans and the picker's own window —
+// rather than a second description of the layout, so the click map and the
+// drawing cannot drift apart. The panes are boxes: the top border is line 0,
+// the content starts a cell in, and the detail pane's box starts where the
+// left pane's ends.
 func (m *Model) hitAt(x, y int) hit {
 	geo := m.geo()
 	line := y - 1

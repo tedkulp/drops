@@ -1664,6 +1664,14 @@
       "test": "TestTheWheelKeepsTheCursorOnScreen",
       "old": "\t\treturn pad(helpText(), m.width, m.height)\n\t}\n\tm.scroll()",
       "new": "\t\treturn pad(helpText(), m.width, m.height)\n\t}"
+    },
+    {
+      "control": "the-frame-scrolls-a-column-to-the-cursor",
+      "clause": "The frame scrolls a board column to the cursor's card whatever moved it, so the wheel over a column still scrolls it (#16)",
+      "file": "internal/tui/tui.go",
+      "test": "TestTheWheelKeepsTheCursorsCardOnScreen",
+      "old": "\t\treturn pad(helpText(), m.width, m.height)\n\t}\n\tm.scroll()",
+      "new": "\t\treturn pad(helpText(), m.width, m.height)\n\t}"
     }
   ]
 }
