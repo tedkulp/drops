@@ -28,8 +28,8 @@ var miss = hit{target: targetNone, index: -1}
 
 // hitAt maps a cell to what the current frame draws there (#15).
 //
-// It reads the SAME geometry the frame is composed from — geo, listTop,
-// columnSpans, cardTop and the picker's own window — rather than a second
+// It reads the SAME geometry the frame is composed from — geo, the stored
+// list and card windows (#16), columnSpans and the picker's own window — rather than a second
 // description of the layout, so the click map and the drawing cannot drift
 // apart. The panes are boxes: the top border is line 0, the content starts a
 // cell in, and the detail pane's box starts where the left pane's ends.
@@ -46,7 +46,7 @@ func (m *Model) hitAt(x, y int) hit {
 		if m.board {
 			return m.columnAt(x-1, line, geo)
 		}
-		index := listTop(m.cursor.position, geo.rows, len(m.rows)) + line
+		index := m.listTop + line
 		if index >= len(m.rows) {
 			index = -1
 		}
@@ -86,28 +86,18 @@ func (m *Model) columnAt(x, line int, geo geometry) hit {
 
 // cardAt is the card drawn on one line of a column, or -1 for the heading,
 // the hint, a blank line between cards and the space under the last. The
-// window is columnBody's: scrolled to the cursor's card in the focused column,
-// and from the top in every other.
+// window is the one columnBody drew the column with.
 func (m *Model) cardAt(col column, line, rows int) int {
 	if line == 0 {
 		return -1
 	}
 	fit := cardsFit(rows)
-	top := cardTop(max(m.selectedIn(col), 0), fit)
+	top := m.cardTops[col]
 	slot, within := (line-1)/(cardLines+1), (line-1)%(cardLines+1)
 	if within == cardLines || slot >= fit || top+slot >= len(m.cards[col]) {
 		return -1
 	}
 	return top + slot
-}
-
-// selectedIn is the cursor's card in a column, or -1 in a column that is not
-// focused, which is what columnBody is drawn with.
-func (m *Model) selectedIn(col column) int {
-	if col == m.focus {
-		return m.cursor.position
-	}
-	return -1
 }
 
 // heedsMouse is whether the mouse can act at all: not while it is switched

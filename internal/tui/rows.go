@@ -229,25 +229,40 @@ func (measured rowLayout) line(candidate row) string {
 	return lead + " " + title + mark
 }
 
-// listTop is the first row the list draws: scrolled so the selected row is on
-// screen, and never past the end. listBody draws from it and the mouse's hit
-// test reads it, so a click lands on the row that is drawn there (#15).
-func listTop(selected, height, count int) int {
-	top := 0
-	if selected >= height {
-		top = selected - height + 1
+// windowTop is the viewport rule every scrolled pane shares (#16): the list,
+// and each board column. top is the window's first row as it was last drawn,
+// cursor the row that must be on screen, height how many rows the window
+// holds and count how many there are.
+//
+// The window moves only when the cursor would otherwise leave it — to put the
+// cursor on its top row when it went above, on its bottom row when it went
+// below — and otherwise stays where it was. So a click, which can move the
+// cursor a whole screenful, leaves the row it hit on the line it was drawn on,
+// and a key step scrolls one row at a time as it always did.
+func windowTop(top, cursor, height, count int) int {
+	if cursor < top {
+		top = cursor
 	}
+	if cursor >= top+height {
+		top = cursor - height + 1
+	}
+	return clampTop(top, height, count)
+}
+
+// clampTop keeps a window from running past the end of its rows once they
+// shrink, so it never shows blank lines while there are rows above it that
+// could fill them. A column the cursor is not in is held to this alone.
+func clampTop(top, height, count int) int {
 	return max(0, min(top, count-height))
 }
 
-// listBody renders the visible window of rows into exactly height lines,
-// scrolled so the cursor is on screen.
-func listBody(rows []row, selected, width, height int, showProject bool, empty string) string {
+// listBody renders the window of rows starting at top into exactly height
+// lines, with the row at selected drawn as the cursor.
+func listBody(rows []row, selected, top, width, height int, showProject bool, empty string) string {
 	if len(rows) == 0 {
 		return pad(dimStyle.Render(render.Ellipsis(empty, width)), width, height)
 	}
 	measured := measureRows(rows, showProject, width)
-	top := listTop(selected, height, len(rows))
 
 	lines := make([]string, 0, height)
 	for index := top; index < len(rows) && len(lines) < height; index++ {

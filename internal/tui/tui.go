@@ -96,6 +96,16 @@ type Model struct {
 	focus column
 	first int
 
+	// listTop is the list's first row on screen, and cardTops each board
+	// column's first card. They are HELD between frames rather than derived
+	// from the cursor (#16), because a window worked out from the cursor
+	// alone puts it on the bottom line whenever it is past one screenful —
+	// invisible to a key step, but a click moves the cursor a screenful and
+	// the row it hit would jump. scroll moves them by windowTop's rule; the
+	// frame draws from them and the mouse's hit test reads them.
+	listTop  int
+	cardTops [columnCount]int
+
 	// now is the clock a card's age is measured against, passed in rather
 	// than read at the point of use.
 	now func() time.Time
@@ -739,6 +749,37 @@ func (m *Model) halfPage() int {
 	return max(m.geo().rows/2, 1)
 }
 
+// scroll moves the window of whichever pane is up to keep the cursor on
+// screen, by windowTop's rule, at the height the frame will draw it. A board
+// column the cursor is not in only has its window clamped, so it keeps the
+// scroll it was left with. Under `enter`-zoom no left pane is drawn, so
+// nothing moves until it comes back.
+//
+// It runs as the frame is composed, so the window drawn — and so the one the
+// mouse's hit test reads — always holds the cursor at the height it is drawn
+// at, the message line's row included. It also runs after every key, so two
+// keys with no frame between them scroll as they would with one; the rule
+// leaves a window holding the cursor where it is, so running it twice moves
+// nothing.
+func (m *Model) scroll() {
+	if m.zoomed {
+		return
+	}
+	rows := max(m.geo().rows, 1)
+	if !m.board {
+		m.listTop = windowTop(m.listTop, m.cursor.position, rows, len(m.rows))
+		return
+	}
+	fit := cardsFit(rows)
+	for col := range m.cardTops {
+		if column(col) == m.focus {
+			m.cardTops[col] = windowTop(m.cardTops[col], m.cursor.position, fit, len(m.cards[col]))
+			continue
+		}
+		m.cardTops[col] = clampTop(m.cardTops[col], fit, len(m.cards[col]))
+	}
+}
+
 // resize hands the viewport the geometry the frame will use.
 func (m *Model) resize() {
 	geo := m.geo()
@@ -793,6 +834,8 @@ func (m *Model) copyID() tea.Cmd {
 
 // key is the whole keymap.
 func (m *Model) key(pressed tea.KeyPressMsg) tea.Cmd {
+	// Every key leaves the windows current (see scroll).
+	defer m.scroll()
 	key := pressed.String()
 	// A notice and a message both live until the next keypress, whatever
 	// that key was. Cleared FIRST, so a handler below can set either and
@@ -1122,6 +1165,7 @@ func (m *Model) compose() string {
 	if m.help {
 		return pad(helpText(), m.width, m.height)
 	}
+	m.scroll()
 
 	// The picker takes the detail pane's BODY, keeping qy3de.5's box and its
 	// border title. A centred overlay needs lipgloss layer compositing that
@@ -1143,7 +1187,7 @@ func (m *Model) compose() string {
 		body = lipgloss.JoinHorizontal(lipgloss.Top,
 			box(m.boardBody(geo.listWidth, geo.rows), geo.listWidth, m.boardTitle(geo.listWidth)), detail)
 	default:
-		list := listBody(m.rows, m.cursor.position, geo.listWidth, geo.rows,
+		list := listBody(m.rows, m.cursor.position, m.listTop, geo.listWidth, geo.rows,
 			m.scope.allProjects, m.emptyState())
 		body = lipgloss.JoinHorizontal(lipgloss.Top,
 			box(list, geo.listWidth, m.listTitle()), detail)

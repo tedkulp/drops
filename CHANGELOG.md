@@ -22,6 +22,18 @@ using.
   so a drag selects text again, and back on. See the contract's navigator
   section for the clicks that are ignored.
 
+### Fixed
+
+- **A click high in a scrolled pane no longer makes the view jump (#16).** The
+  list and each board column now keep their scroll position between frames and
+  move it only when the cursor would leave the window, so the row or card you
+  click stays on the line it was drawn on. `j`/`k` scroll as before at the
+  bottom; walking back up, the window now stays put until the cursor reaches
+  its top line. A column you `tab` away from keeps its scroll, and `tab` back
+  into it lands on the same screen row in that window. A narrowing or `R` that
+  shrinks a pane pulls its window back so it never shows blank lines while
+  there are rows above.
+
 ### Internal
 
 - **The release skill is now `release`.** It was `drops-release`; the skill is

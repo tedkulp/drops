@@ -110,10 +110,6 @@ const cardLines = 3
 
 func cardsFit(rows int) int { return max(rows/(cardLines+1), 1) }
 
-// cardTop is the first card a column shows so the selected one is on screen.
-// It is derived from the selection rather than held, like the list's window.
-func cardTop(selected, fit int) int { return max(0, selected-fit+1) }
-
 // switchColumn is `tab` and `shift+tab`: step one column, wrapping round all
 // four, and land on the card at the same row position on screen, or the last
 // card above it. The cursor moved, so the follow trail goes with it.
@@ -130,12 +126,14 @@ func (m *Model) focusColumn(target column) error {
 	if target == m.focus {
 		return nil
 	}
-	fit := cardsFit(m.geo().rows)
-	offset := m.cursor.position - cardTop(m.cursor.position, fit)
+	// The row on screen is counted in the window the frame was drawn with,
+	// and landed on in the target column's own window, which keeps whatever
+	// scroll it was left with (#16).
+	offset := m.cursor.position - m.cardTops[m.focus]
 	m.focus = target
 	m.pageBoard()
 	m.clearFollow()
-	m.cursor.move(m.current(), offset)
+	m.cursor.move(m.current(), m.cardTops[target]+offset)
 	return m.showDetail(m.cursor.id)
 }
 
@@ -302,13 +300,12 @@ func nearestColumn(cards [columnCount][]row, from column) column {
 	return from
 }
 
-// columnBody renders one column into exactly width × height. selected is the
-// cursor's card, or -1 in a column that is not focused. readyOnly is `r`, which
-// only the empty hint reads.
-func columnBody(col column, cards []row, selected, width, height int, now time.Time, readyOnly bool) string {
+// columnBody renders one column into exactly width × height, its window
+// starting at the card top. selected is the cursor's card, or -1 in a column
+// that is not focused. readyOnly is `r`, which only the empty hint reads.
+func columnBody(col column, cards []row, selected, top, width, height int, now time.Time, readyOnly bool) string {
 	focused := selected >= 0
 	fit := cardsFit(height)
-	top := cardTop(max(selected, 0), fit)
 	title := render.Ellipsis(heading(col, len(cards), top, fit, focused), width)
 	if focused {
 		title = headStyle.Render(title)
@@ -360,7 +357,8 @@ func columnSpans(width int) []int {
 // exactly width × height. The last column takes what integer division left.
 //
 // The columns start at m.first, which pageBoard keeps current on every focus
-// change and resize, so drawing reads it rather than moving it.
+// change and resize, and each column's window at its m.cardTops, which scroll
+// keeps current, so drawing reads both rather than moving either.
 func (m *Model) boardBody(width, height int) string {
 	spans := columnSpans(width)
 	now := m.now()
@@ -372,7 +370,7 @@ func (m *Model) boardBody(width, height int) string {
 		if col == m.focus {
 			selected = m.cursor.position
 		}
-		blocks = append(blocks, strings.Split(columnBody(col, m.cards[col], selected, span, height, now, m.readyOnly), "\n"))
+		blocks = append(blocks, strings.Split(columnBody(col, m.cards[col], selected, m.cardTops[col], span, height, now, m.readyOnly), "\n"))
 	}
 
 	separator := dimStyle.Render("│")

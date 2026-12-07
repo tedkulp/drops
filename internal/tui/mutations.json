@@ -1,5 +1,5 @@
 {
-  "note": "Live controls for internal/tui, the two-pane navigator. Golden frames are regression cover, not controls: a frame test fails on any byte diff and therefore proves nothing about a specific clause, which is this repository's dominant defect class wearing a costume. These sit on the load-bearing branches qy3de.11, qy3de.6 and qy3de.7 name — the cursor's id-tracking, the filter predicate, the truncation rule, the row set's status filter, the picker's row/line coordinate conversion, the direction of every relation heading, the modal's row-applicability logic, the editor's two refusals, the reopen prompt and the warning sink — split by branch where one clause is too coarse to mutate in one place. Seeded by qy3de.11; the follow half added by qy3de.12; the write set by qy3de.13; the poll, the stale marker and the redraw/retarget split by qy3de.14; esc's layer ordering by m3z5y. tc2x5 re-cut the redraw/retarget pair onto the two facts the pane can read — which issue is on screen, and the width it was rendered into — instead of the intent the caller passed, and split them three ways so each clause has a mutant the other two tests stay green for. g7b23 added `r`, the ready-only narrowing, and moved refresh to `R`: its controls sit on the predicate itself, on both directions of the toggle, and on each of the two paths that re-derive the visible row set — applyFilter and refresh — because a golden frame would pass whichever rows those returned. bvjgn added `y`: one control on the expression that chooses the id, because a test asserting only that some clipboard command came back passes with the cursor row's id in place of the pane's, one on the refusal an empty row set gets, and one on the LINE it reports through, because m.message would relayout both panes for a keystroke that wrote nothing and a test reading the footer alone would not notice. #14 added the board: one control per column-derivation branch, on Closed taking core's order rather than the list's, on `B` carrying the cursor's column, on `tab`'s landing row and wrap, on the column count and both scroll directions, on the age source per column, on each optional part of a card's third line, and on the heading marker both as text and as the focused column only. #8 added long and empty columns: controls on the column scrolling to the cursor's card and by one card rather than a page, on the range appearing only on overflow and counting from one, and on the empty hint — `nothing closed` in Closed alone, `none` everywhere else, and only under an empty column. #9 added `unblocks N`: one control on it appearing only when N > 0, and one on the count being core's from the refresh's blocker graph. That the graph is read once per refresh is a cost, checked by BenchmarkBoardRefresh and deliberately not catalogued. #10 added labels: controls on `#label` appearing only when the issue has live labels, on it coming last on line 3, and on both the live and the closed rows taking their labels from the refresh's one live-labels read. #11 added the board's narrowings and cursor landing: controls on `r to show blocked` appearing only under `r` and only in Blocked, on `C`'s notice and on `C` leaving the list's own setting alone, and on the cursor landing on the next card, else the previous one, else the nearest column with a card, looking both ways and only when a card left. The `r` predicate, the poll and the stale marker are the list's and get board-path tests but no second control. #15 added the mouse: controls on mouse mode's default and `M`'s toggle and notice; on every comparison the hit test makes — the list's window and its right edge, the pane separator, the borders above and below the body, each column's span and the `│` after it, the card window, the line between cards, the space under the cards that fit and under the last card, the picker's window, its line-to-row mapping and the depth line above it; on each ignored click's guard; and on each wheel route — the list, another column focused first, the detail pane, full-width anywhere, the picker, and sideways ignored.",
+  "note": "Live controls for internal/tui, the two-pane navigator. Golden frames are regression cover, not controls: a frame test fails on any byte diff and therefore proves nothing about a specific clause, which is this repository's dominant defect class wearing a costume. These sit on the load-bearing branches qy3de.11, qy3de.6 and qy3de.7 name — the cursor's id-tracking, the filter predicate, the truncation rule, the row set's status filter, the picker's row/line coordinate conversion, the direction of every relation heading, the modal's row-applicability logic, the editor's two refusals, the reopen prompt and the warning sink — split by branch where one clause is too coarse to mutate in one place. Seeded by qy3de.11; the follow half added by qy3de.12; the write set by qy3de.13; the poll, the stale marker and the redraw/retarget split by qy3de.14; esc's layer ordering by m3z5y. tc2x5 re-cut the redraw/retarget pair onto the two facts the pane can read — which issue is on screen, and the width it was rendered into — instead of the intent the caller passed, and split them three ways so each clause has a mutant the other two tests stay green for. g7b23 added `r`, the ready-only narrowing, and moved refresh to `R`: its controls sit on the predicate itself, on both directions of the toggle, and on each of the two paths that re-derive the visible row set — applyFilter and refresh — because a golden frame would pass whichever rows those returned. bvjgn added `y`: one control on the expression that chooses the id, because a test asserting only that some clipboard command came back passes with the cursor row's id in place of the pane's, one on the refusal an empty row set gets, and one on the LINE it reports through, because m.message would relayout both panes for a keystroke that wrote nothing and a test reading the footer alone would not notice. #14 added the board: one control per column-derivation branch, on Closed taking core's order rather than the list's, on `B` carrying the cursor's column, on `tab`'s landing row and wrap, on the column count and both scroll directions, on the age source per column, on each optional part of a card's third line, and on the heading marker both as text and as the focused column only. #8 added long and empty columns: controls on the column scrolling to the cursor's card and by one card rather than a page, on the range appearing only on overflow and counting from one, and on the empty hint — `nothing closed` in Closed alone, `none` everywhere else, and only under an empty column. #9 added `unblocks N`: one control on it appearing only when N > 0, and one on the count being core's from the refresh's blocker graph. That the graph is read once per refresh is a cost, checked by BenchmarkBoardRefresh and deliberately not catalogued. #10 added labels: controls on `#label` appearing only when the issue has live labels, on it coming last on line 3, and on both the live and the closed rows taking their labels from the refresh's one live-labels read. #11 added the board's narrowings and cursor landing: controls on `r to show blocked` appearing only under `r` and only in Blocked, on `C`'s notice and on `C` leaving the list's own setting alone, and on the cursor landing on the next card, else the previous one, else the nearest column with a card, looking both ways and only when a card left. The `r` predicate, the poll and the stale marker are the list's and get board-path tests but no second control. #15 added the mouse: controls on mouse mode's default and `M`'s toggle and notice; on every comparison the hit test makes — the list's window and its right edge, the pane separator, the borders above and below the body, each column's span and the `│` after it, the card window, the line between cards, the space under the cards that fit and under the last card, the picker's window, its line-to-row mapping and the depth line above it; on each ignored click's guard; and on each wheel route — the list, another column focused first, the detail pane, full-width anywhere, the picker, and sideways ignored. #16 made the list's and each column's window held state moved by one viewport rule: controls on the window being held rather than re-derived, for the list and the board; on each branch of the rule — staying put, scrolling up, scrolling down — from both a list and a column test; on the clamp under `/` and `R` and for a column the cursor is not in; on `tab` landing in the target column's own window; and on both places the rule runs, after a key and as the frame is composed.",
   "controls": [
     {
       "control": "the-cursor-tracks-an-id",
@@ -670,16 +670,16 @@
       "clause": "`tab` lands on the card at the old row position on screen, clamped to the target column (#14)",
       "file": "internal/tui/board.go",
       "test": "TestTabLandsOnTheNearestRowPositionAndWraps",
-      "old": "offset := m.cursor.position - cardTop(m.cursor.position, fit)",
-      "new": "offset := 0 * (m.cursor.position - cardTop(m.cursor.position, fit))"
+      "old": "offset := m.cursor.position - m.cardTops[m.focus]",
+      "new": "offset := 0 * (m.cursor.position - m.cardTops[m.focus])"
     },
     {
       "control": "tab-counts-the-row-on-screen",
       "clause": "`tab`'s row position is the row ON SCREEN, so a column scrolled down lands on the same visible row of the next one rather than the same index (#14)",
       "file": "internal/tui/board.go",
       "test": "TestTabCountsTheRowPositionOnScreen",
-      "old": "offset := m.cursor.position - cardTop(m.cursor.position, fit)",
-      "new": "offset := m.cursor.position - 0*cardTop(m.cursor.position, fit)"
+      "old": "offset := m.cursor.position - m.cardTops[m.focus]",
+      "new": "offset := m.cursor.position - 0*m.cardTops[m.focus]"
     },
     {
       "control": "tab-wraps-round-four-columns",
@@ -859,19 +859,19 @@
     },
     {
       "control": "a-long-column-scrolls-to-the-cursor",
-      "clause": "A column longer than the screen scrolls so the cursor's card stays on screen (#8)",
-      "file": "internal/tui/board.go",
+      "clause": "A column longer than the screen scrolls so the cursor's card stays on screen (#8), by the shared viewport rule's below branch (#16)",
+      "file": "internal/tui/rows.go",
       "test": "TestALongColumnScrollsACardAtATimeKeepingTheCursorsCardOnScreen",
-      "old": "func cardTop(selected, fit int) int { return max(0, selected-fit+1) }",
-      "new": "func cardTop(selected, fit int) int { return 0 * max(0, selected-fit+1) }"
+      "old": "if cursor >= top+height {",
+      "new": "if false {"
     },
     {
       "control": "a-long-column-scrolls-a-card-at-a-time",
-      "clause": "A long column scrolls one card at a time, not a screenful (#8)",
-      "file": "internal/tui/board.go",
+      "clause": "A long column scrolls one card at a time, not a screenful (#8), by the shared viewport rule (#16)",
+      "file": "internal/tui/rows.go",
       "test": "TestALongColumnScrollsACardAtATimeKeepingTheCursorsCardOnScreen",
-      "old": "func cardTop(selected, fit int) int { return max(0, selected-fit+1) }",
-      "new": "func cardTop(selected, fit int) int { return selected / fit * fit }"
+      "old": "top = cursor - height + 1",
+      "new": "top = cursor / height * height"
     },
     {
       "control": "the-range-appears-only-on-overflow",
@@ -1259,10 +1259,10 @@
     },
     {
       "control": "a-list-click-reads-the-scrolled-window",
-      "clause": "A click on a scrolled list maps to the row drawn there, from the window the list is drawn with (#15)",
+      "clause": "A click on a scrolled list maps to the row drawn there, from the stored window the list is drawn with (#15, #16)",
       "file": "internal/tui/mouse.go",
       "test": "TestAClickOnAScrolledListSelectsTheRowDrawnThere",
-      "old": "index := listTop(m.cursor.position, geo.rows, len(m.rows)) + line",
+      "old": "index := m.listTop + line",
       "new": "index := line"
     },
     {
@@ -1331,10 +1331,10 @@
     },
     {
       "control": "a-card-click-reads-the-scrolled-column",
-      "clause": "A click on a card in a scrolled column maps to the card drawn there, from columnBody's window (#15)",
+      "clause": "A click on a card in a scrolled column maps to the card drawn there, from the column's stored window (#15, #16)",
       "file": "internal/tui/mouse.go",
       "test": "TestAClickFindsTheCardInAScrolledOrPagedColumn",
-      "old": "\ttop := cardTop(max(m.selectedIn(col), 0), fit)",
+      "old": "\ttop := m.cardTops[col]",
       "new": "\ttop := 0"
     },
     {
@@ -1351,7 +1351,7 @@
       "file": "internal/tui/mouse.go",
       "test": "TestAClickOffTheFocusedColumnsCardsLeavesTheCursor",
       "old": "\tif within == cardLines || slot >= fit || top+slot",
-      "new": "\tif within == cardLines || top+slot"
+      "new": "\tif within == cardLines || false && slot >= fit || top+slot"
     },
     {
       "control": "space-under-the-last-card-is-no-card",
@@ -1371,7 +1371,7 @@
     },
     {
       "control": "focusing-the-focused-column-changes-nothing",
-      "clause": "A click off the cards of the column already focused leaves the cursor where it was (#15)",
+      "clause": "A click off the cards of the column already focused changes nothing: the cursor stays where it was, and the follow trail is kept (#15, #16)",
       "file": "internal/tui/board.go",
       "test": "TestAClickOffTheFocusedColumnsCardsLeavesTheCursor",
       "old": "\tif target == m.focus {\n\t\treturn nil",
@@ -1560,6 +1560,110 @@
       "test": "TestAClickOnACutCardSelectsIt",
       "old": "func cardsFit(rows int) int { return max(rows/(cardLines+1), 1) }",
       "new": "func cardsFit(rows int) int { return rows / (cardLines + 1) }"
+    },
+    {
+      "control": "a-click-leaves-the-list-row-on-its-line",
+      "clause": "A click on any row of a scrolled list leaves that row on the line it was drawn on: the list's window is held between frames, not re-derived from the cursor (#16)",
+      "file": "internal/tui/tui.go",
+      "test": "TestAClickLeavesTheListRowOnItsLine",
+      "old": "m.listTop = windowTop(m.listTop, m.cursor.position, rows, len(m.rows))",
+      "new": "m.listTop = windowTop(0, m.cursor.position, rows, len(m.rows))"
+    },
+    {
+      "control": "a-click-leaves-the-card-on-its-line",
+      "clause": "A click on any card of a scrolled column leaves that card on the line it was drawn on: each column's window is held between frames (#16)",
+      "file": "internal/tui/tui.go",
+      "test": "TestAClickLeavesTheCardOnItsLine",
+      "old": "m.cardTops[col] = windowTop(m.cardTops[col], m.cursor.position, fit, len(m.cards[col]))",
+      "new": "m.cardTops[col] = windowTop(0, m.cursor.position, fit, len(m.cards[col]))"
+    },
+    {
+      "control": "the-window-stays-put-while-it-holds-the-cursor",
+      "clause": "The window moves only when the cursor would leave it: walking up with `k` leaves it alone until the cursor reaches the top line (#16)",
+      "file": "internal/tui/rows.go",
+      "test": "TestJAndKKeepTheListCursorOnScreenAtBothEnds",
+      "old": "if cursor >= top+height {",
+      "new": "if cursor >= top {"
+    },
+    {
+      "control": "the-board-window-stays-put-while-it-holds-the-cursor",
+      "clause": "A column's window moves only when the cursor's card would leave it, read off its heading's range (#16)",
+      "file": "internal/tui/rows.go",
+      "test": "TestCardMovesKeepTheCursorsCardOnScreenAtBothEnds",
+      "old": "if cursor >= top+height {",
+      "new": "if cursor >= top {"
+    },
+    {
+      "control": "k-scrolls-the-list-when-the-cursor-goes-above",
+      "clause": "A cursor moved above the list's window puts its row on the top line (#16)",
+      "file": "internal/tui/rows.go",
+      "test": "TestJAndKKeepTheListCursorOnScreenAtBothEnds",
+      "old": "if cursor < top {",
+      "new": "if false {"
+    },
+    {
+      "control": "k-scrolls-a-column-when-the-cursor-goes-above",
+      "clause": "A cursor moved above a column's window puts its card at the top (#16)",
+      "file": "internal/tui/rows.go",
+      "test": "TestCardMovesKeepTheCursorsCardOnScreenAtBothEnds",
+      "old": "if cursor < top {",
+      "new": "if false {"
+    },
+    {
+      "control": "j-scrolls-the-list-when-the-cursor-goes-below",
+      "clause": "A cursor moved below the list's window puts its row on the bottom line (#16)",
+      "file": "internal/tui/rows.go",
+      "test": "TestJAndKKeepTheListCursorOnScreenAtBothEnds",
+      "old": "if cursor >= top+height {",
+      "new": "if false {"
+    },
+    {
+      "control": "a-narrowing-keeps-the-list-full",
+      "clause": "A `/` narrowing that shrinks the list clamps its window, so no blank line shows while rows above could fill it (#16)",
+      "file": "internal/tui/rows.go",
+      "test": "TestANarrowingThatShrinksTheListKeepsItFull",
+      "old": "return max(0, min(top, count-height))",
+      "new": "return max(0, top)"
+    },
+    {
+      "control": "a-refresh-keeps-the-list-full",
+      "clause": "An `R` refresh that shrinks the list clamps its window the same way (#16)",
+      "file": "internal/tui/rows.go",
+      "test": "TestARefreshThatShrinksTheListKeepsItFull",
+      "old": "return max(0, min(top, count-height))",
+      "new": "return max(0, top)"
+    },
+    {
+      "control": "an-unfocused-column-is-clamped",
+      "clause": "A column the cursor is not in keeps its window but is clamped when it shrinks (#16)",
+      "file": "internal/tui/tui.go",
+      "test": "TestAColumnLeftScrolledIsClampedWhenItShrinks",
+      "old": "m.cardTops[col] = clampTop(m.cardTops[col], fit, len(m.cards[col]))",
+      "new": "_ = clampTop(m.cardTops[col], fit, len(m.cards[col]))"
+    },
+    {
+      "control": "tab-lands-in-the-target-columns-window",
+      "clause": "`tab` into a column left scrolled lands on the same screen row of THAT column's window (#16)",
+      "file": "internal/tui/board.go",
+      "test": "TestTabLandsOnTheSameScreenRowOfAScrolledColumn",
+      "old": "m.cursor.move(m.current(), m.cardTops[target]+offset)",
+      "new": "m.cursor.move(m.current(), offset)"
+    },
+    {
+      "control": "a-key-leaves-the-windows-current",
+      "clause": "Every key leaves the windows current, so keys with no frame between them scroll as they would with one: `G` then `tab` counts the row on screen (#16)",
+      "file": "internal/tui/tui.go",
+      "test": "TestTabCountsTheRowPositionOnScreen",
+      "old": "\tdefer m.scroll()",
+      "new": "\tdefer func() {}()"
+    },
+    {
+      "control": "the-frame-scrolls-to-the-cursor",
+      "clause": "The frame scrolls its window to the cursor whatever moved it, so the wheel, which moves it with no key, still scrolls (#16)",
+      "file": "internal/tui/tui.go",
+      "test": "TestTheWheelKeepsTheCursorOnScreen",
+      "old": "\t\treturn pad(helpText(), m.width, m.height)\n\t}\n\tm.scroll()",
+      "new": "\t\treturn pad(helpText(), m.width, m.height)\n\t}"
     }
   ]
 }

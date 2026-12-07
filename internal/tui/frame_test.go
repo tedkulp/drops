@@ -502,7 +502,7 @@ func TestTheCursorRowIsTheOnlyStyledRow(t *testing.T) {
 	fixture := corpus(t)
 	pane := fixture.model(80, 24)
 
-	body := listBody(pane.rows, pane.cursor.position, 38, 5, false, "empty")
+	body := listBody(pane.rows, pane.cursor.position, 0, 38, 5, false, "empty")
 	lines := strings.Split(body, "\n")
 	if !strings.Contains(lines[0], "\x1b[7m") {
 		t.Fatalf("cursor row = %q, want reverse video", lines[0])
@@ -512,13 +512,15 @@ func TestTheCursorRowIsTheOnlyStyledRow(t *testing.T) {
 	}
 }
 
-func TestListBodyScrollsToKeepTheCursorVisible(t *testing.T) {
+// listBody draws the window it is given, starting at top: which window that
+// is, is scroll's to decide (#16).
+func TestListBodyDrawsTheWindowFromItsTop(t *testing.T) {
 	rows := rowsOf("alpha", "bravo", "charlie", "delta", "echo")
-	body := listBody(rows, 4, 30, 2, false, "empty")
-	if !strings.Contains(body, "echo") {
-		t.Fatalf("window = %q, want the selected row visible", body)
+	body := listBody(rows, 4, 3, 30, 2, false, "empty")
+	if !strings.Contains(body, "delta") || !strings.Contains(body, "echo") {
+		t.Fatalf("window = %q, want delta and echo", body)
 	}
-	if strings.Contains(body, "alpha") {
-		t.Fatalf("window = %q, want it scrolled past the first row", body)
+	if strings.Contains(body, "charlie") {
+		t.Fatalf("window = %q, want it to start at delta", body)
 	}
 }
